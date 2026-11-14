@@ -79,7 +79,7 @@ Alternative and error paths:
 3. Visitor without a session opens `/dashboard`: redirected to `/login` (AUTH-FL-03 A).
 4. Visitor without a session opens `/login` or `/signup`: the page is shown.
 
-Error path: if the session cannot be verified, the visitor is treated as signed out (redirected to `/login` on protected routes). No other routes are touched by this epic.
+Error path: on protected routes, an invalid or missing session redirects to `/login`; a session that cannot be verified because the Auth service is unreachable shows the platform error page (as in AUTH-FL-03 D). On `/login` and `/signup` during an Auth outage the page renders and the form-level error appears on submit. No other routes are touched by this epic.
 
 ## 3. User stories
 
