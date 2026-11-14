@@ -14,3 +14,8 @@
 - **Fixed (AUTH-T-48):** root cause confirmed as the millisecond resolution of `Date.getTime()`: Postgres stores microseconds, the insert and the later update (separate transactions) can share a millisecond, so `toBeGreaterThan` tied. The trigger is correct. The test now compares `updated_at` in epoch microseconds (exact bigint) for the three "advances updated_at" assertions.
 
 - `tests/db/set-updated-at.test.ts` (PH-AC-69, "a client-supplied updated_at is overwritten") failed once in a full `pnpm test:db` run and passed on every re-run. Likely cause: it compares `updated_at` with `getTime()` (millisecond resolution), so two writes in the same millisecond tie. Fix: wait for a clock tick or compare at microsecond precision. Not caused by epic 003.
+
+## E2E specs import the copy constants with an eslint-disable (found in AUTH-T-27)
+
+- `tests/e2e/auth-signup.spec.ts` imports `../../src/modules/auth/copy` with one `eslint-disable-next-line no-restricted-imports`, because `@/modules/auth` pulls in server-only code that Playwright cannot load. Later E2E tasks (T-30, T-35, T-37 to T-39) should reuse the same pattern. Cleaner fix for a later epic: a lint allowance for `copy.ts` in tests, or a client-safe entry point that re-exports the copy.
+- The sign-up happy path only asserts the `/dashboard` URL and the httpOnly session cookies; tighten it with the company-name assertion in T-35 (marked `TODO(AUTH-T-32/T-35)` in the spec).

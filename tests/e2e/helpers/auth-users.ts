@@ -132,6 +132,36 @@ export async function createAuthTestUser(
   };
 }
 
+/** Number of Auth users with this email (case-insensitive), straight from the database. */
+export async function countUsersByEmail(email: string): Promise<number> {
+  return withAdminSql(async (sql) => {
+    const rows = await sql<{ n: number }[]>`
+      select count(*)::int as n from auth.users where lower(email) = lower(${email})`;
+    return rows[0]?.n ?? 0;
+  });
+}
+
+/**
+ * Deletes a user that the app created (through the sign-up screen) and the
+ * tenants they created. Safe when no such user exists, so a test can call it
+ * unconditionally in cleanup.
+ */
+export async function disposeUserByEmail(email: string): Promise<void> {
+  const ids = await withAdminSql(async (sql) => {
+    const rows = await sql<{ id: string }[]>`
+      select id from auth.users where lower(email) = lower(${email})`;
+    return rows.map((row) => row.id);
+  });
+  for (const id of ids) {
+    const tenantIds = await tenantIdsCreatedBy(id);
+    const { error } = await adminAuthClient().auth.admin.deleteUser(id);
+    if (error && error.status !== 404) {
+      throw new Error(`disposeUserByEmail failed: ${error.message}`);
+    }
+    await deleteTenants(tenantIds);
+  }
+}
+
 /** True while the user exists in Auth (used to prove cleanup). */
 export async function authUserExists(id: string): Promise<boolean> {
   const { data, error } = await adminAuthClient().auth.admin.getUserById(id);
