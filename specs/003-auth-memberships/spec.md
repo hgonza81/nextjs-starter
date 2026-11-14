@@ -1,6 +1,6 @@
 # 003 — Auth and Memberships: spec
 
-Status: **Draft** (awaiting traceability check and Product Owner approval)
+Status: **Approved** by the Product Owner on 2026-11-13, including the ratification of D1 to D4 (traceability check done, fixes applied)
 Epic base commit: `da766119f21510d9b67bfc5d039cd777337e8b99` (scope check: `git diff --stat da766119f21510d9b67bfc5d039cd777337e8b99..HEAD`)
 Depends on: 001-foundations, 002-platform-hardening.
 Sources: `requirements.md`, `flows.md` (section 9 decisions), `wireframes.md` v1 (approved), `reviews/architect.md`, `reviews/tester.md`, `questions.md` (D1 to D7), ADR 0017, 0018, 0019, `docs/architecture.md` ("Auth and membership conventions (epic 003)").
