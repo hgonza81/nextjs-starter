@@ -24,7 +24,7 @@
 | AUTH-T-03 | Second Playwright project, per-test user factory, mail catcher helper | tester | 0 | T-01 | done |
 | AUTH-T-04 | Spike 1: trigger atomicity through real GoTrue | developer | 1 | T-01 | done |
 | AUTH-T-05 | Spike 2: httpOnly cookies via `setAll`, CSP preserved by the proxy | developer | 2 | T-01 (Independent of T-04) | done |
-| AUTH-T-06 | Spike 3: GoTrue rate limits and email case | developer | 3 | T-01 (Independent of T-04, T-05) | todo |
+| AUTH-T-06 | Spike 3: GoTrue rate limits and email case | developer | 3 | T-01 (Independent of T-04, T-05) | done |
 | AUTH-T-07 | Architect: spike review, ADR amendments, test mechanisms | architect | 1-3 | T-04, T-05, T-06 | todo |
 | AUTH-T-08 | Migration: `profiles`, `tenants`, `memberships`, RLS, grants, `is_tenant_member` | developer | 4 | T-07 | todo |
 | AUTH-T-09 | Migration: `handle_new_user` trigger | developer | 4 | T-08 | todo |
