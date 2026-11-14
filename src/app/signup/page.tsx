@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { redirectSignedInVisitor } from "@/app/_lib/redirect-signed-in-visitor";
 import { AuthLayout } from "@/components/layout/auth-layout";
 import { TextLink } from "@/components/ui/text-link";
 import { authCopy, SignUpForm } from "@/modules/auth";
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
 };
 
 /** Sign-up screen (AUTH-FR-01): the layout and the link to log in; the form is a client component. */
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  await redirectSignedInVisitor();
   return (
     <AuthLayout
       title={authCopy.signUp.title}

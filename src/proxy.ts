@@ -50,7 +50,15 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   });
 
   // Verifies locally and refreshes an expiring token; the result is unused.
-  await supabase.auth.getClaims();
+  // An Auth outage must never make the proxy throw: the request continues with
+  // the CSP and no cookie change, so `/login` and `/signup` can render their
+  // outage state and `/dashboard` shows the error page (AUTH-FL-03-AC-6).
+  try {
+    await supabase.auth.getClaims();
+  } catch {
+    // Deliberately ignored: pages and actions verify with `getUser()` and
+    // handle the outage themselves.
+  }
 
   return response;
 }

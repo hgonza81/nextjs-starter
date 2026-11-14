@@ -51,7 +51,7 @@
 | AUTH-T-30 | E2E: login | tester | 6b | T-28, T-27 | done |
 | AUTH-T-31 | `users` and `tenants` queries, `getActiveTenant` | developer | 6c | T-20, T-08 | done |
 | AUTH-T-32 | `/dashboard`: guarded shell, company name, empty state, skeleton, error paths | developer | 6c | T-28, T-31 | done |
-| AUTH-T-33 | Redirects for signed-in visitors on `/login` and `/signup`, outage rendering | developer | 6c | T-32 | todo |
+| AUTH-T-33 | Redirects for signed-in visitors on `/login` and `/signup`, outage rendering | developer | 6c | T-32 | done |
 | AUTH-T-34 | Tests: dashboard unit and integration | tester | 6c | T-32 | todo |
 | AUTH-T-35 | E2E: dashboard, session handling, redirects | tester | 6c | T-33, T-30 | todo |
 | AUTH-T-36 | Sign-out action and "Log out" control | developer | 6d | T-32 | todo |

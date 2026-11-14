@@ -130,6 +130,18 @@ describe("proxy session refresh", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
+  it("AUTH-FL-03-AC-6: when getClaims throws because Auth is unreachable, the response is still produced with the CSP and no cookie change", async () => {
+    session.getClaims.mockRejectedValue(new TypeError("fetch failed"));
+
+    const response = await proxy(request("/login"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Security-Policy")).toContain(
+      "'nonce-",
+    );
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
   it("AUTH-FL-03-AC-7: the proxy makes the same non-redirecting answer with and without a session", async () => {
     session.getClaims.mockResolvedValue({
       data: { claims: { sub: "user-1" } },

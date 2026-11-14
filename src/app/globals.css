@@ -127,6 +127,22 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/*
+ * Delayed reveal for route skeletons (wireframes: the skeleton appears only
+ * after about 300 ms, so fast loads never flash it). The space is reserved
+ * from the first frame (opacity, not display), so nothing shifts when it shows.
+ */
+@keyframes delayed-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+.delayed-reveal {
+  opacity: 0;
+  animation: delayed-reveal 0s linear 300ms forwards;
+}
+
 /* md breakpoint (768px): pointer-first density. */
 @media (min-width: 48rem) {
   :root {
