@@ -77,7 +77,10 @@ No roles for now. A role (e.g. `owner`) is added as a column on `memberships` wh
 | AUTH-NFR-06 | **Quality**: automated tests for validation, RLS, and E2E sign-up and login; lint and typecheck with no errors. |
 | AUTH-NFR-07 | **Extensibility**: adding Stripe, roles, or invitations must not require restructuring existing tables or modules. |
 
-## 8. Open decisions (client input needed)
+## 8. Decisions (Product Owner, 2026-11-13)
 
-1. **Email confirmation**: enabled? *Recommendation:* disabled (simpler); can be turned on with a Supabase switch later. No emails are sent today.
-2. **Final "validator"**: mentioned as a last task. Interpreted as a final quality review (tests + acceptance checklist). Or did you mean validating that the email is a company email (rejecting gmail, etc.)? The latter is not in scope.
+Requirements approved as written. Decided:
+
+1. **Email confirmation**: disabled. It can be turned on later with a Supabase switch; no emails are sent in this epic.
+2. **Final "validator"**: a final quality review (tests plus acceptance checklist). Rejecting personal email domains (gmail, etc.) is not in scope.
+3. **Screens**: ASCII wireframes are produced (sign-up, login, dashboard); Figma is skipped.
