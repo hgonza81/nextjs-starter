@@ -35,7 +35,7 @@
 | AUTH-T-14 | Shared copy constants file (wireframe copy) | developer | 5 | T-07 | done |
 | AUTH-T-15 | Designer: error copy for the D4 limits | ui-ux-designer | 5 | T-14 | done |
 | AUTH-T-16 | Shared Zod schemas with limits | developer | 5 | T-07, T-15 | done |
-| AUTH-T-17 | Tests: schema boundaries (unit) | tester | 5 | T-16 | todo |
+| AUTH-T-17 | Tests: schema boundaries (unit) | tester | 5 | T-16 | done |
 | AUTH-T-18 | Supabase client factories and cookie options | developer | 5 | T-05, T-07 | todo |
 | AUTH-T-19 | Proxy session refresh with CSP preserved | developer | 5 | T-18 | todo |
 | AUTH-T-20 | Modules `auth`, `users`, `tenants`; `VerifiedContext`; `defineAuthedAction` | developer | 5 | T-18, T-13 | todo |
