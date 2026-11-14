@@ -66,7 +66,7 @@
 | AUTH-T-45 | Designer comparison with the approved wireframes and design system | ui-ux-designer | 8 | T-43 (Independent of T-44) | todo |
 | AUTH-T-46 | Final acceptance | product-manager | 8 | T-44, T-45 | todo |
 | AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | done |
-| AUTH-T-48 | Fix: flaky `set-updated-at` test (PH-AC-69) that fails the `test:db` gate | tester | 5 | T-47 | todo |
+| AUTH-T-48 | Fix: flaky `set-updated-at` test (PH-AC-69) that fails the `test:db` gate | tester | 5 | T-47 | done |
 
 Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, product-manager 1. Total 48 (T-47 and T-48 are fix tasks added during execution).
 

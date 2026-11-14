@@ -38,18 +38,32 @@ async function tableWithTrigger() {
   return table;
 }
 
-type Row = { id: string; created_at: Date; updated_at: Date; name: string };
+/**
+ * `updated_at_us` is `updated_at` in epoch microseconds (as text, so it stays exact).
+ * A JS Date only has millisecond resolution: an insert and a later update in
+ * separate transactions can land in the same millisecond and tie, which made
+ * "advances updated_at" assertions flaky. Compare `updated_at_us` instead.
+ */
+type Row = {
+  id: string;
+  created_at: Date;
+  updated_at: Date;
+  updated_at_us: string;
+  name: string;
+};
+
+const rowColumns = `*, (extract(epoch from updated_at) * 1000000)::bigint::text as updated_at_us`;
 
 async function insertRow(table: { qualified: string }): Promise<Row> {
   const [row] = await adminSql().unsafe<Row[]>(
-    `insert into ${table.qualified} (name) values ('a') returning *`,
+    `insert into ${table.qualified} (name) values ('a') returning ${rowColumns}`,
   );
   return row!;
 }
 
 async function readRow(table: { qualified: string }, id: string): Promise<Row> {
   const [row] = await adminSql().unsafe<Row[]>(
-    `select * from ${table.qualified} where id = '${id}'`,
+    `select ${rowColumns} from ${table.qualified} where id = '${id}'`,
   );
   return row!;
 }
@@ -69,8 +83,8 @@ describe("PH-AC-34 / PH-AC-69: set_updated_at trigger", () => {
 
     const after = await readRow(table, inserted.id);
     expect(after.name).toBe("b");
-    expect(after.updated_at.getTime()).toBeGreaterThan(
-      inserted.updated_at.getTime(),
+    expect(BigInt(after.updated_at_us)).toBeGreaterThan(
+      BigInt(inserted.updated_at_us),
     );
     expect(after.created_at.getTime()).toBe(inserted.created_at.getTime());
   });
@@ -88,8 +102,8 @@ describe("PH-AC-34 / PH-AC-69: set_updated_at trigger", () => {
     );
 
     const after = await readRow(table, inserted.id);
-    expect(after.updated_at.getTime()).toBeGreaterThan(
-      inserted.updated_at.getTime(),
+    expect(BigInt(after.updated_at_us)).toBeGreaterThan(
+      BigInt(inserted.updated_at_us),
     );
   });
 
@@ -165,7 +179,7 @@ describe("PH-AC-34 / PH-AC-69: set_updated_at trigger", () => {
       ),
     );
     expect(
-      (await readRow(table, inserted.id)).updated_at.getTime(),
-    ).toBeGreaterThan(inserted.updated_at.getTime());
+      BigInt((await readRow(table, inserted.id)).updated_at_us),
+    ).toBeGreaterThan(BigInt(inserted.updated_at_us));
   });
 });
