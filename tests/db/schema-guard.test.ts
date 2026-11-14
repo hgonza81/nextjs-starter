@@ -6,7 +6,11 @@ import { createTestUser } from "../utils/factories";
 import { randomSuffix } from "../utils/ids";
 import { asAnon, asUser, closeAppConnection } from "../utils/roles";
 import {
+  CONVENTION_ALLOWLIST,
+  TENANT_ID_EXEMPTIONS,
   findConventionViolations,
+  findMissingTenantIdTables,
+  formatTenantIdViolation,
   findUnguardedPublicTables,
   formatConventionViolation,
 } from "../utils/schema-guard";
@@ -625,5 +629,132 @@ describe("PH-AC-35, PH-AC-68: the convention guard detects each violation", () =
 
   it("PH-AC-35: the harness really dropped the previous convention fixtures", async () => {
     expect(await findConventionViolations(adminSql())).toEqual([]);
+  });
+});
+
+describe("AUTH-FR-13, AUTH-FL-07-AC-7: tenant_id rule on the real schema", () => {
+  it("AUTH-FL-07-AC-7: every public table has tenant_id except tenants and profiles", async () => {
+    const violations = await findMissingTenantIdTables(adminSql());
+
+    expect(violations.map(formatTenantIdViolation)).toEqual([]);
+  });
+
+  it("AUTH-FL-07-AC-7: the exemptions are exactly tenants and profiles, each with a reason", () => {
+    expect(TENANT_ID_EXEMPTIONS.map((e) => e.table).sort()).toEqual([
+      "profiles",
+      "tenants",
+    ]);
+    expect(TENANT_ID_EXEMPTIONS.every((e) => e.reason.trim() !== "")).toBe(
+      true,
+    );
+  });
+
+  it("AUTH-FL-07-AC-7: memberships carries tenant_id (not exempt)", async () => {
+    const rows = await adminSql()`
+      select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = 'memberships'
+        and column_name = 'tenant_id'`;
+
+    expect(rows).toHaveLength(1);
+  });
+});
+
+describe("AUTH-FL-07-AC-7: the tenant_id rule is proven to detect violations", () => {
+  const mine = async (name: string) =>
+    (await findMissingTenantIdTables(adminSql())).filter(
+      (v) => v.table === name,
+    );
+
+  it("AUTH-FL-07-AC-7: reports a table without tenant_id", async () => {
+    const table = await createThrowawayTable({
+      columns: "id uuid primary key",
+      rls: false,
+    });
+
+    const violations = await mine(table.name);
+
+    expect(violations).toHaveLength(1);
+    expect(formatTenantIdViolation(violations[0]!)).toBe(
+      `table ${table.name} violates rule tenant-id-required: no tenant_id column`,
+    );
+  });
+
+  it("AUTH-FL-07-AC-7: accepts a table with tenant_id uuid not null", async () => {
+    const table = await createThrowawayTable({
+      columns: "id uuid primary key, tenant_id uuid not null",
+      rls: false,
+    });
+
+    expect(await mine(table.name)).toEqual([]);
+  });
+
+  it.each([
+    ["a nullable tenant_id", "tenant_id uuid"],
+    ["a text tenant_id", "tenant_id text not null"],
+  ])("AUTH-FL-07-AC-7: reports %s", async (_label, column) => {
+    const table = await createThrowawayTable({
+      columns: `id uuid primary key, ${column}`,
+      rls: false,
+    });
+
+    expect(await mine(table.name)).toHaveLength(1);
+  });
+
+  it("AUTH-FL-07-AC-7: a table named in the exemptions is skipped, and only that one", async () => {
+    const exempt = await createThrowawayTable({
+      columns: "id uuid primary key",
+      rls: false,
+    });
+    const other = await createThrowawayTable({
+      columns: "id uuid primary key",
+      rls: false,
+    });
+
+    const violations = await findMissingTenantIdTables(adminSql(), [
+      { table: exempt.name, reason: "fixture: proves the exemption" },
+    ]);
+    const names = violations.map((v) => v.table);
+
+    expect(names).not.toContain(exempt.name);
+    expect(names).toContain(other.name);
+  });
+
+  it("AUTH-FL-07-AC-7: an exemption without a reason is rejected", async () => {
+    const attempt = findMissingTenantIdTables(adminSql(), [
+      { table: "anything", reason: " " },
+    ]);
+
+    await expect(attempt).rejects.toThrow(/has no reason/);
+  });
+});
+
+describe("AUTH-FR-13: the convention allowlist is exact", () => {
+  it("AUTH-FR-13: without the allowlist the real schema violates exactly the listed table and rule pairs", async () => {
+    const raw = await findConventionViolations(adminSql(), []);
+    const pairs = [...new Set(raw.map((v) => `${v.table}/${v.rule}`))].sort();
+
+    expect(pairs).toEqual(
+      CONVENTION_ALLOWLIST.map((e) => `${e.table}/${e.rule}`).sort(),
+    );
+  });
+
+  it("AUTH-FR-13: every allowlist entry has a reason and no table/rule pair is listed twice", () => {
+    const keys = CONVENTION_ALLOWLIST.map((e) => `${e.table}/${e.rule}`);
+
+    expect(CONVENTION_ALLOWLIST.every((e) => e.reason.trim() !== "")).toBe(
+      true,
+    );
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("AUTH-FR-13: the epic 003 allowlist lists the tables and rules ADR 0012 names", () => {
+    const keys = CONVENTION_ALLOWLIST.map((e) => `${e.table}/${e.rule}`).sort();
+
+    expect(keys).toEqual([
+      "memberships/id-uuid-primary-key",
+      "memberships/set-updated-at-trigger",
+      "memberships/updated-at-timestamptz",
+      "profiles/id-uuid-primary-key",
+    ]);
   });
 });

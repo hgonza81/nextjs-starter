@@ -294,3 +294,70 @@ export async function findConventionViolations(
     (v) => !allowlist.some((e) => e.table === v.table && e.rule === v.rule),
   );
 }
+
+/**
+ * Tenant rule (AUTH-FR-13, AUTH-FL-07-AC-7, ADR 0012 "Expected exceptions in
+ * epic 003"): every table in `public` has a `tenant_id uuid not null` column,
+ * except the named exemptions. Kept apart from the convention rules because
+ * the exemptions are structural, not violations to be allowlisted.
+ */
+export type TenantIdExemption = { table: string; reason: string };
+
+export const TENANT_ID_EXEMPTIONS: readonly TenantIdExemption[] = [
+  {
+    table: "tenants",
+    reason:
+      "Root of the tenancy: a tenant row is the tenant (its id is the tenant id).",
+  },
+  {
+    table: "profiles",
+    reason:
+      "User-scoped, not tenant-scoped: one row per auth user, keyed by auth.users.id.",
+  },
+];
+
+export type TenantIdViolation = { table: string; detail: string };
+
+/** Message that names the table, e.g. for assertions and failure output. */
+export function formatTenantIdViolation(v: TenantIdViolation): string {
+  return `table ${v.table} violates rule tenant-id-required: ${v.detail}`;
+}
+
+export async function findMissingTenantIdTables(
+  sql: postgres.Sql,
+  exemptions: readonly TenantIdExemption[] = TENANT_ID_EXEMPTIONS,
+  schema = "public",
+): Promise<TenantIdViolation[]> {
+  for (const entry of exemptions) {
+    if (entry.reason.trim() === "") {
+      throw new Error(`tenant_id exemption ${entry.table} has no reason`);
+    }
+  }
+  const rows = await sql<
+    { table: string; type: string | null; not_null: boolean | null }[]
+  >`
+    select c.relname as "table",
+           format_type(a.atttypid, a.atttypmod) as type,
+           a.attnotnull as not_null
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    left join pg_attribute a
+      on a.attrelid = c.oid and a.attname = 'tenant_id'
+      and a.attnum > 0 and not a.attisdropped
+    where n.nspname = ${schema}
+      and c.relkind in ('r', 'p')
+      and c.relname <> all(${exemptions.map((e) => e.table)}::text[])
+    order by c.relname`;
+  const found: TenantIdViolation[] = [];
+  for (const row of rows) {
+    if (row.type === null) {
+      found.push({ table: row.table, detail: "no tenant_id column" });
+    } else if (row.type !== "uuid" || !row.not_null) {
+      found.push({
+        table: row.table,
+        detail: `tenant_id is ${row.type}${row.not_null ? " not null" : " nullable"}, expected uuid not null`,
+      });
+    }
+  }
+  return found;
+}
