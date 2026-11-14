@@ -96,9 +96,35 @@ export type ConventionException = {
 
 /**
  * Exceptions to the convention rules. Every entry needs a non-empty reason.
- * Empty today: `public` holds no application table yet.
+ * The epic 003 entries are the ones ADR 0012 ("Expected exceptions in epic
+ * 003") assigns to the migration author.
  */
-export const CONVENTION_ALLOWLIST: readonly ConventionException[] = [];
+export const CONVENTION_ALLOWLIST: readonly ConventionException[] = [
+  {
+    table: "profiles",
+    rule: "id-uuid-primary-key",
+    reason:
+      "id is auth.users.id: no default, foreign key to auth.users (id) ON DELETE CASCADE; the primary key is still exactly (id).",
+  },
+  {
+    table: "memberships",
+    rule: "id-uuid-primary-key",
+    reason:
+      "Junction table with composite primary key (tenant_id, user_id) and no id column.",
+  },
+  {
+    table: "memberships",
+    rule: "updated-at-timestamptz",
+    reason:
+      "Rows are immutable until the role column arrives; remove this entry when role is added.",
+  },
+  {
+    table: "memberships",
+    rule: "set-updated-at-trigger",
+    reason:
+      "Rows are immutable until the role column arrives; remove this entry when role is added.",
+  },
+];
 
 /** Message that names table and rule, e.g. for assertions and failure output. */
 export function formatConventionViolation(v: ConventionViolation): string {
