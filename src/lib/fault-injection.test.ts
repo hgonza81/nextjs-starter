@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const env = vi.hoisted(() => ({ DESIGN_PAGE_ENABLED: false }));
+const env = vi.hoisted(() => ({
+  DESIGN_PAGE_ENABLED: false,
+  FAULT_INJECTION_ENABLED: false,
+}));
 vi.mock("@/lib/env.server", () => ({ serverEnv: env }));
 
 const headerGet = vi.hoisted(() => vi.fn<(name: string) => string | null>());
@@ -14,12 +17,16 @@ vi.mock("next/headers", () => ({ headers: headersMock }));
 
 import DesignErrorsLayout from "@/app/design/errors/layout";
 import {
+  AUTH_FAULTS,
   assertFaultInjection,
+  isAuthFaultRequested,
+  shouldInjectAuthFault,
   shouldInjectRootLayoutFault,
 } from "@/lib/fault-injection";
 
 beforeEach(() => {
   env.DESIGN_PAGE_ENABLED = false;
+  env.FAULT_INJECTION_ENABLED = false;
   headerGet.mockReset();
   headersMock.mockReset();
   headersMock.mockResolvedValue({ get: headerGet });
@@ -87,5 +94,57 @@ describe("/design/errors layout gate", () => {
     env.DESIGN_PAGE_ENABLED = true;
 
     expect(DesignErrorsLayout({ children: "child" })).toBe("child");
+  });
+});
+
+describe("auth failure seams", () => {
+  it.each(Object.values(AUTH_FAULTS))(
+    "AUTH-T-21: %s is a no-op with the flag off and never reads headers",
+    async (fault) => {
+      headerGet.mockReturnValue(fault);
+
+      await expect(isAuthFaultRequested(fault)).resolves.toBe(false);
+      expect(headersMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("AUTH-T-21: DESIGN_PAGE_ENABLED alone does not enable the auth seams", async () => {
+    env.DESIGN_PAGE_ENABLED = true;
+    headerGet.mockReturnValue(AUTH_FAULTS.login);
+
+    await expect(isAuthFaultRequested(AUTH_FAULTS.login)).resolves.toBe(false);
+  });
+
+  it.each(Object.values(AUTH_FAULTS))(
+    "AUTH-T-21: %s fires with the flag on and the matching header",
+    async (fault) => {
+      env.FAULT_INJECTION_ENABLED = true;
+      headerGet.mockReturnValue(fault);
+
+      await expect(isAuthFaultRequested(fault)).resolves.toBe(true);
+      expect(headerGet).toHaveBeenCalledWith("x-fault");
+    },
+  );
+
+  it("AUTH-T-21: does not fire with no header or another fault value", async () => {
+    env.FAULT_INJECTION_ENABLED = true;
+
+    headerGet.mockReturnValue(null);
+    await expect(isAuthFaultRequested(AUTH_FAULTS.signUp)).resolves.toBe(false);
+
+    headerGet.mockReturnValue(AUTH_FAULTS.login);
+    await expect(isAuthFaultRequested(AUTH_FAULTS.signUp)).resolves.toBe(false);
+  });
+
+  it("AUTH-T-21: the gate is exact (case-sensitive, flag required)", () => {
+    expect(shouldInjectAuthFault(true, "SIGNUP-FAIL", "signup-fail")).toBe(
+      false,
+    );
+    expect(shouldInjectAuthFault(false, "signup-fail", "signup-fail")).toBe(
+      false,
+    );
+    expect(shouldInjectAuthFault(true, "signup-fail", "signup-fail")).toBe(
+      true,
+    );
   });
 });

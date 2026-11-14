@@ -39,7 +39,7 @@
 | AUTH-T-18 | Supabase client factories and cookie options | developer | 5 | T-05, T-07 | done |
 | AUTH-T-19 | Proxy session refresh with CSP preserved | developer | 5 | T-18 | done |
 | AUTH-T-20 | Modules `auth`, `users`, `tenants`; `VerifiedContext`; `defineAuthedAction` | developer | 5 | T-18, T-13 | done |
-| AUTH-T-21 | Failure-injection seams for sign-up, login, sign-out | developer | 5 | T-07, T-20 | todo |
+| AUTH-T-21 | Failure-injection seams for sign-up, login, sign-out | developer | 5 | T-07, T-20 | done |
 | AUTH-T-22 | Tests: foundation (factories, proxy, authed wrapper, seams) | tester | 5 | T-19, T-20, T-21 | todo |
 | AUTH-T-23 | Sign-up action | developer | 6a | T-09, T-16, T-20, T-21, T-15 | todo |
 | AUTH-T-24 | `/signup` screen | developer | 6a | T-23, T-15 | todo |

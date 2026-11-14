@@ -40,6 +40,11 @@ const optionalOtlpProtocol = z.preprocess(
  * 404 without any configuration. It is deliberately not `NEXT_PUBLIC_`: that
  * would inline the value into the bundle at build time.
  *
+ * FAULT_INJECTION_ENABLED (epic 003, "Test mechanisms" a2) switches the auth
+ * failure seams in `src/lib/fault-injection.ts`. Default off in every
+ * environment; never set it on Vercel. Only the `auth` E2E server sets it.
+ * Not `NEXT_PUBLIC_` for the same reason as DESIGN_PAGE_ENABLED.
+ *
  * OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_PROTOCOL and
  * OTEL_SERVICE_NAME (PH-FR-13, ADR 0013) configure telemetry; this module only
  * validates them. OTEL_SERVICE_NAME must not be empty (it defaults when unset).
@@ -54,6 +59,7 @@ const serverEnvSchema = z
     DATABASE_URL: optionalUrl,
     DATABASE_MIGRATION_URL: optionalUrl,
     DESIGN_PAGE_ENABLED: optionalSwitch,
+    FAULT_INJECTION_ENABLED: optionalSwitch,
     OTEL_EXPORTER_OTLP_ENDPOINT: optionalUrl,
     OTEL_EXPORTER_OTLP_PROTOCOL: optionalOtlpProtocol,
     OTEL_SERVICE_NAME: z.string().min(1).default("nextjs-starter"),
@@ -76,6 +82,9 @@ const serverEnvSchema = z
       env.DESIGN_PAGE_ENABLED === undefined
         ? env.NODE_ENV === "development"
         : env.DESIGN_PAGE_ENABLED === "true" || env.DESIGN_PAGE_ENABLED === "1",
+    FAULT_INJECTION_ENABLED:
+      env.FAULT_INJECTION_ENABLED === "true" ||
+      env.FAULT_INJECTION_ENABLED === "1",
   }));
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -86,6 +95,7 @@ function parseServerEnv(): ServerEnv {
     DATABASE_URL: process.env.DATABASE_URL,
     DATABASE_MIGRATION_URL: process.env.DATABASE_MIGRATION_URL,
     DESIGN_PAGE_ENABLED: process.env.DESIGN_PAGE_ENABLED,
+    FAULT_INJECTION_ENABLED: process.env.FAULT_INJECTION_ENABLED,
     OTEL_EXPORTER_OTLP_ENDPOINT: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
     OTEL_EXPORTER_OTLP_PROTOCOL: process.env.OTEL_EXPORTER_OTLP_PROTOCOL,
     OTEL_SERVICE_NAME: process.env.OTEL_SERVICE_NAME,

@@ -112,6 +112,7 @@ describe("server env (src/lib/env.server.ts)", () => {
       NODE_ENV: "test",
       ...validServer,
       DESIGN_PAGE_ENABLED: false,
+      FAULT_INJECTION_ENABLED: false,
       OTEL_SERVICE_NAME: "nextjs-starter",
     });
   });
@@ -186,6 +187,24 @@ describe("server env (src/lib/env.server.ts)", () => {
 
     await expect(loadServer()).rejects.toThrow(/DESIGN_PAGE_ENABLED/);
   });
+
+  it.each([
+    ["production", undefined, false],
+    ["development", undefined, false],
+    ["production", "", false],
+    ["production", "true", true],
+    ["production", "1", true],
+    ["production", "false", false],
+  ])(
+    "AUTH-T-21: in %s, FAULT_INJECTION_ENABLED=%j resolves to %s",
+    async (nodeEnv, value, expected) => {
+      stubAll({ FAULT_INJECTION_ENABLED: value }, nodeEnv);
+
+      const { serverEnv } = await loadServer();
+
+      expect(serverEnv.FAULT_INJECTION_ENABLED).toBe(expected);
+    },
+  );
 
   it("PH-AC-23: with no OTEL_* variable set, telemetry config is empty and the service name defaults", async () => {
     stubAll();

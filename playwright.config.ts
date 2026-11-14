@@ -53,6 +53,8 @@ const inheritedEnv = Object.fromEntries(
     (entry): entry is [string, string] =>
       entry[1] !== undefined &&
       !databaseVariables.includes(entry[0]) &&
+      // Only the auth server turns the failure seams on, on purpose.
+      entry[0] !== "FAULT_INJECTION_ENABLED" &&
       !entry[0].startsWith("OTEL_"),
   ),
 );
@@ -94,6 +96,8 @@ function authServerEnv(): Record<string, string> {
     NEXT_PUBLIC_APP_URL: authBaseUrl,
     DATABASE_URL: local.databaseUrl,
     DATABASE_MIGRATION_URL: local.databaseMigrationUrl,
+    // Auth failure seams (epic 003, mechanism a2): the only server with them.
+    FAULT_INJECTION_ENABLED: "true",
   };
 }
 
