@@ -25,7 +25,7 @@
 | AUTH-T-04 | Spike 1: trigger atomicity through real GoTrue | developer | 1 | T-01 | done |
 | AUTH-T-05 | Spike 2: httpOnly cookies via `setAll`, CSP preserved by the proxy | developer | 2 | T-01 (Independent of T-04) | done |
 | AUTH-T-06 | Spike 3: GoTrue rate limits and email case | developer | 3 | T-01 (Independent of T-04, T-05) | done |
-| AUTH-T-07 | Architect: spike review, ADR amendments, test mechanisms | architect | 1-3 | T-04, T-05, T-06 | todo |
+| AUTH-T-07 | Architect: spike review, ADR amendments, test mechanisms | architect | 1-3 | T-04, T-05, T-06 | done |
 | AUTH-T-08 | Migration: `profiles`, `tenants`, `memberships`, RLS, grants, `is_tenant_member` | developer | 4 | T-07 | todo |
 | AUTH-T-09 | Migration: `handle_new_user` trigger | developer | 4 | T-08 | todo |
 | AUTH-T-10 | Schema guard: `tenant_id` rule and allowlist entries | tester | 4 | T-08 | todo |
@@ -178,6 +178,7 @@ Count by assignee: developer 20, tester 20, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** invitation branching, tests (T-12), app code.
 - **Output:** migration. Commit scope `feat(db)`.
 - **Dependencies:** T-08.
+- **Note added after T-07:** trigger metadata keys are `first_name`, `last_name`, `company_name`; the T-03 user factory (`tests/e2e/helpers/auth-users.ts`) sends only `company_name`, so update it in this task's commit (add default first and last names). `handle_new_user` raises only fixed, value-free messages (see `docs/architecture.md` "Test mechanisms (epic 003)" and ADR 0017 amendment).
 
 ### AUTH-T-10 Schema guard: `tenant_id` rule and allowlist entries
 - **Assignee:** tester
@@ -281,6 +282,7 @@ Count by assignee: developer 20, tester 20, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** proxy (T-19), `VerifiedContext` (T-20), tests (T-22).
 - **Output:** `src/lib/supabase/*`. Commit scope `feat(auth)`.
 - **Dependencies:** T-05, T-07.
+- **Note added after T-07:** also make the one `playwright.config.ts` change decided in `docs/architecture.md` (build-time inlining): the first web server, whose command runs `pnpm build`, receives the real values from `resolveLocalSupabase()` instead of placeholders; assert it with the auth smoke test.
 
 ### AUTH-T-19 Proxy session refresh with CSP preserved
 - **Assignee:** developer
@@ -303,6 +305,7 @@ Count by assignee: developer 20, tester 20, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** queries (T-31), sign-up, login and sign-out actions, tests (T-22).
 - **Output:** `src/modules/{auth,users,tenants}/*`. Commit scope `feat(auth)`.
 - **Dependencies:** T-18, T-13.
+- **Note added after T-07:** also add the ESLint override on `src/modules/**` forbidding `@/modules` and `@/modules/**` imports, with a lint fixture pair (mechanism (f) in `docs/architecture.md`).
 
 ### AUTH-T-21 Failure-injection seams for sign-up, login, sign-out
 - **Assignee:** developer
@@ -375,6 +378,7 @@ Count by assignee: developer 20, tester 20, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** production code (report defects), browser tests (T-27).
 - **Output:** test files. Commit scope `test(auth)`.
 - **Dependencies:** T-23, T-03, T-12.
+- **Note added after T-07:** AUTH-FL-01-AC-14 as written says the concurrent loser gets the email-exists error, which GoTrue cannot guarantee (same HTTP 500 as a trigger failure). Assert the architect's reading: exactly one user, tenant and membership exist; the other request gets the email-exists or the generic form-level error; a retry gets email-exists. The spec wording is pending the Product Owner (reported by the orchestrator).
 
 ### AUTH-T-27 E2E: sign-up
 - **Assignee:** tester

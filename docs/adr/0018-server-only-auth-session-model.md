@@ -55,3 +55,12 @@ Setup: production build (`pnpm build`) and `next start -p 3199` against the loca
    - Add to the build tasks: the factories take the cookie options from one shared constant (so actions, pages and proxy cannot drift), the proxy re-applies CSP through one response builder, and the cache headers from `setAll` are copied.
    - Sign-up leaves PKCE code-verifier cookies until sign-out. They are harmless (httpOnly, unused); if the architect wants them gone, that is a design choice (not needed for this epic).
    - Evidence commands: `pnpm build && pnpm exec next start -p 3199`, then `curl -s -i -c jar -b jar -H 'content-type: application/json' -d '{"email":...,"password":...}' localhost:3199/spike-auth/{signup,login,logout}` and `curl -s -i -b jar localhost:3199/spike` (scratch routes, deleted).
+
+## Amendment (AUTH-T-07, 2026-11-13): decisions after the spike
+The spike confirmed the design; nothing is reversed. Decisions (details in `docs/architecture.md`, "Session cookies and proxy"):
+- One shared `FORCED` cookie-options constant in every `setAll`; three factories (action/route, read-only for pages and layouts with a non-throwing `setAll`, proxy).
+- The proxy writes refreshed cookies to request and response, copies the cache headers from `setAll`'s second argument, and builds all responses through one function that re-applies nonce and CSP.
+- `getClaims()` only in the proxy; `getUser()` in pages and actions.
+- PKCE `*-code-verifier` cookies are kept (unused, httpOnly, removed by sign-out): removing them needs library internals and no requirement asks for it.
+- `NEXT_PUBLIC_SUPABASE_*` are build-time values: the E2E build is made with the real local values (no runtime override, no new variable).
+- Rate limiting stays out of this epic (D6); hosted per-IP limits and the `Sb-Forwarded-For` conflict with the anon-key design are recorded in `docs/architecture.md` and the epic 003 backlog for a later epic.
