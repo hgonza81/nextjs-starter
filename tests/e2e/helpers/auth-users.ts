@@ -1,0 +1,113 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Browser } from "@playwright/test";
+
+import { newId, randomSuffix, uniqueEmail } from "../../utils/ids";
+import { resolveLocalSupabase } from "./local-supabase";
+
+// Per-test user factory for the `auth` E2E project and integration tests
+// (AUTH-T-03). Every call makes a NEW confirmed user with a unique email;
+// `dispose` deletes it through the admin API. There is no shared demo user.
+//
+// The user is created through the admin API, not the sign-up screen, so
+// tests of other flows do not depend on sign-up. The company name travels as
+// user metadata `company_name`; the `handle_new_user` trigger (AUTH-T-09)
+// decides what it does with it, and this factory is adjusted there if needed.
+
+export type AuthTestUser = {
+  id: string;
+  email: string;
+  password: string;
+  companyName: string;
+  /** Deletes the user (and, by cascade, what hangs on it). Safe to call twice. */
+  dispose: () => Promise<void>;
+};
+
+let adminClient: SupabaseClient | undefined;
+
+/** Service-role client. ONLY for test setup and teardown; bypasses RLS. */
+export function adminAuthClient(): SupabaseClient {
+  if (adminClient === undefined) {
+    const { url, serviceRoleKey } = resolveLocalSupabase();
+    adminClient = createClient(url, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+  }
+  return adminClient;
+}
+
+export async function createAuthTestUser(
+  overrides: { email?: string; password?: string; companyName?: string } = {},
+): Promise<AuthTestUser> {
+  const email = overrides.email ?? uniqueEmail("e2e");
+  const password = overrides.password ?? `Pw-${randomSuffix(8)}-${newId()}`;
+  const companyName = overrides.companyName ?? `Company ${randomSuffix(4)}`;
+
+  const { data, error } = await adminAuthClient().auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { company_name: companyName },
+  });
+  if (error || !data.user) {
+    throw new Error(
+      `createAuthTestUser failed: ${error?.message ?? "no user"}`,
+    );
+  }
+  const id = data.user.id;
+
+  let disposed = false;
+  return {
+    id,
+    email,
+    password,
+    companyName,
+    dispose: async () => {
+      if (disposed) return;
+      disposed = true;
+      const { error: deleteError } =
+        await adminAuthClient().auth.admin.deleteUser(id);
+      // "User not found" means it is already gone, which is the goal.
+      if (deleteError && deleteError.status !== 404) {
+        throw new Error(`dispose failed: ${deleteError.message}`);
+      }
+    },
+  };
+}
+
+/** True while the user exists in Auth (used to prove cleanup). */
+export async function authUserExists(id: string): Promise<boolean> {
+  const { data, error } = await adminAuthClient().auth.admin.getUserById(id);
+  if (error) {
+    if (error.status === 404) return false;
+    throw new Error(`authUserExists failed: ${error.message}`);
+  }
+  return data.user !== null;
+}
+
+/**
+ * Signs the user in through the real /login screen in a fresh context and
+ * saves the storage state to `path`, so dashboard tests can reuse it
+ * (`test.use({ storageState: path })`). Call once per worker or per test.
+ *
+ * Needs the login screen (AUTH-T-28); it is first exercised by the login E2E
+ * (AUTH-T-30). Labels follow the approved wireframes.
+ */
+export async function saveSignedInState(
+  browser: Browser,
+  baseURL: string,
+  user: Pick<AuthTestUser, "email" | "password">,
+  path: string,
+): Promise<void> {
+  const context = await browser.newContext({ baseURL });
+  try {
+    const page = await context.newPage();
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(user.email);
+    await page.getByLabel("Password", { exact: true }).fill(user.password);
+    await page.getByRole("button", { name: "Log in" }).click();
+    await page.waitForURL("**/dashboard");
+    await context.storageState({ path });
+  } finally {
+    await context.close();
+  }
+}

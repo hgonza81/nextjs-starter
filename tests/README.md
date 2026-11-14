@@ -686,3 +686,27 @@ side effect of the aborted start; the exit code is non-zero.
   on the first retry only (CI retries twice, local runs do not retry); to force
   one locally use `pnpm test:e2e --trace on`, then open it with
   `pnpm exec playwright show-trace test-results/<test>/trace.zip`.
+
+## E2E: `auth` project (AUTH-T-03)
+
+A fifth server and a second group of specs run against the real local Supabase
+(Auth, database, mail catcher). Start the stack first (`pnpm db:start`).
+
+- Project `auth` matches `tests/e2e/auth-*.spec.ts` (name auth specs this way;
+  the `chromium` project ignores them). Server on `E2E_PORT + 4` (3104), same
+  production build, started through `scripts/e2e-server.mts`; its log is
+  `tests/.logs/server-3104.log`. Only this server gets `DATABASE_URL`,
+  `DATABASE_MIGRATION_URL` and the real Supabase URL and anon key.
+- Values come from the environment (CI passes them) or from
+  `pnpm exec supabase status -o env` (`helpers/local-supabase.ts`); only
+  loopback hosts are accepted. The service-role key is used by the helpers
+  only and is never given to the app server.
+- `helpers/auth-users.ts`: `createAuthTestUser()` (confirmed user, unique
+  email, `dispose()` through the admin API), `authUserExists`,
+  `saveSignedInState` (signs in through `/login`; first used by the login E2E).
+  `helpers/mail-catcher.ts`: `listMessages`, `clearMessages`.
+- Caveat for later tasks: `NEXT_PUBLIC_*` values are inlined at build time, and
+  the single build is made by the first server (placeholder values). Code that
+  needs the real URL or anon key on the `auth` server must read them in a way
+  that is not inlined, or the build env must change (architect / T-18).
+- Never run two E2E runs at once (shared ports).

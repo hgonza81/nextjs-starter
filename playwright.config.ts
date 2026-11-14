@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { resolveLocalSupabase } from "./tests/e2e/helpers/local-supabase";
+
 // FND-FR-19: E2E runs against a production-like start (`next build` then
 // `next start`), not the dev server.
 //
@@ -21,6 +23,9 @@ const gateOffBaseUrl = `http://localhost:${gateOffPort}`;
 // closed port (+11). Same build, started without a rebuild.
 const telemetryOnPort = port + 2;
 const telemetryClosedPort = port + 3;
+// Auth server (AUTH-T-03): the only one with database and Supabase variables.
+const authPort = port + 4;
+const authBaseUrl = `http://localhost:${authPort}`;
 const receiverPort = port + 10;
 const closedPort = port + 11;
 // http/json for the plain Node receiver (the SDK default is http/protobuf);
@@ -64,6 +69,21 @@ const publicEnv = {
   NEXT_PUBLIC_APP_URL: localBaseUrl,
 };
 
+// Environment of the `auth` server only (epic 003, D5): the real local Supabase
+// URL and anon key, and the database URLs, read from the running local stack
+// (or from the environment in CI). Resolved only when a local server is used.
+function authServerEnv(): Record<string, string> {
+  const local = resolveLocalSupabase();
+  return {
+    ...inheritedEnv,
+    NEXT_PUBLIC_SUPABASE_URL: local.url,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: local.anonKey,
+    NEXT_PUBLIC_APP_URL: authBaseUrl,
+    DATABASE_URL: local.databaseUrl,
+    DATABASE_MIGRATION_URL: local.databaseMigrationUrl,
+  };
+}
+
 // Specs that are meaningful against a deployed URL (E2E_BASE_URL mode).
 const deployedSpecs = ["**/health.spec.ts", "**/design-gate.spec.ts"];
 
@@ -98,13 +118,20 @@ export default defineConfig({
         {
           name: "chromium",
           // The flag-off gate runs in its own project, on the second server.
-          testIgnore: "**/design-gate.spec.ts",
+          // The auth specs (`auth-*.spec.ts`) run in their own project.
+          testIgnore: ["**/design-gate.spec.ts", "**/auth-*.spec.ts"],
           use: { ...devices["Desktop Chrome"] },
         },
         {
           name: "design-gate-off",
           testMatch: "**/design-gate.spec.ts",
           use: { ...devices["Desktop Chrome"], baseURL: gateOffBaseUrl },
+        },
+        {
+          // Real local Supabase (Auth and database); see authServerEnv.
+          name: "auth",
+          testMatch: "**/auth-*.spec.ts",
+          use: { ...devices["Desktop Chrome"], baseURL: authBaseUrl },
         },
       ],
   // Servers start in order: the first builds, the second reuses that build.
@@ -151,6 +178,15 @@ export default defineConfig({
           timeout: 60_000,
           stdout: "pipe",
           env: telemetryEnv(closedPort, "e2e-telemetry-closed"),
+        },
+        {
+          // Same build again; database and Auth variables only on this server.
+          command: `node scripts/e2e-server.mts ${authPort}`,
+          url: `${authBaseUrl}/api/health`,
+          reuseExistingServer: false,
+          timeout: 60_000,
+          stdout: "pipe",
+          env: authServerEnv(),
         },
       ],
 });

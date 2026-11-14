@@ -21,7 +21,7 @@
 |----|-------|----------|-------|------------|--------|
 | AUTH-T-01 | Stack: `gotrue` and mail catcher in CI and local, `config.toml` values | developer | 0 | none | done |
 | AUTH-T-02 | Test: `config.toml` precondition (AUTH-NFR-08) | tester | 0 | T-01 | done |
-| AUTH-T-03 | Second Playwright project, per-test user factory, mail catcher helper | tester | 0 | T-01 | todo |
+| AUTH-T-03 | Second Playwright project, per-test user factory, mail catcher helper | tester | 0 | T-01 | done |
 | AUTH-T-04 | Spike 1: trigger atomicity through real GoTrue | developer | 1 | T-01 | todo |
 | AUTH-T-05 | Spike 2: httpOnly cookies via `setAll`, CSP preserved by the proxy | developer | 2 | T-01 (Independent of T-04) | todo |
 | AUTH-T-06 | Spike 3: GoTrue rate limits and email case | developer | 3 | T-01 (Independent of T-04, T-05) | todo |
