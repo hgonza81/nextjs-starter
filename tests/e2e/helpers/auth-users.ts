@@ -9,14 +9,16 @@ import { resolveLocalSupabase } from "./local-supabase";
 // `dispose` deletes it through the admin API. There is no shared demo user.
 //
 // The user is created through the admin API, not the sign-up screen, so
-// tests of other flows do not depend on sign-up. The company name travels as
-// user metadata `company_name`; the `handle_new_user` trigger (AUTH-T-09)
-// decides what it does with it, and this factory is adjusted there if needed.
+// tests of other flows do not depend on sign-up. The `handle_new_user` trigger
+// (AUTH-T-09) rejects a user without valid `first_name`, `last_name` and
+// `company_name` metadata, so all three are always sent.
 
 export type AuthTestUser = {
   id: string;
   email: string;
   password: string;
+  firstName: string;
+  lastName: string;
   companyName: string;
   /** Deletes the user (and, by cascade, what hangs on it). Safe to call twice. */
   dispose: () => Promise<void>;
@@ -36,17 +38,29 @@ export function adminAuthClient(): SupabaseClient {
 }
 
 export async function createAuthTestUser(
-  overrides: { email?: string; password?: string; companyName?: string } = {},
+  overrides: {
+    email?: string;
+    password?: string;
+    firstName?: string;
+    lastName?: string;
+    companyName?: string;
+  } = {},
 ): Promise<AuthTestUser> {
   const email = overrides.email ?? uniqueEmail("e2e");
   const password = overrides.password ?? `Pw-${randomSuffix(8)}-${newId()}`;
+  const firstName = overrides.firstName ?? "Test";
+  const lastName = overrides.lastName ?? `User ${randomSuffix(4)}`;
   const companyName = overrides.companyName ?? `Company ${randomSuffix(4)}`;
 
   const { data, error } = await adminAuthClient().auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { company_name: companyName },
+    user_metadata: {
+      first_name: firstName,
+      last_name: lastName,
+      company_name: companyName,
+    },
   });
   if (error || !data.user) {
     throw new Error(
@@ -60,6 +74,8 @@ export async function createAuthTestUser(
     id,
     email,
     password,
+    firstName,
+    lastName,
     companyName,
     dispose: async () => {
       if (disposed) return;

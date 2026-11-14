@@ -27,7 +27,7 @@
 | AUTH-T-06 | Spike 3: GoTrue rate limits and email case | developer | 3 | T-01 (Independent of T-04, T-05) | done |
 | AUTH-T-07 | Architect: spike review, ADR amendments, test mechanisms | architect | 1-3 | T-04, T-05, T-06 | done |
 | AUTH-T-08 | Migration: `profiles`, `tenants`, `memberships`, RLS, grants, `is_tenant_member` | developer | 4 | T-07 | done |
-| AUTH-T-09 | Migration: `handle_new_user` trigger | developer | 4 | T-08 | todo |
+| AUTH-T-09 | Migration: `handle_new_user` trigger | developer | 4 | T-08 | done |
 | AUTH-T-10 | Schema guard: `tenant_id` rule and allowlist entries | tester | 4 | T-08 | todo |
 | AUTH-T-11 | Tests: RLS allow/deny matrix | tester | 4 | T-08 (Independent of T-10) | todo |
 | AUTH-T-12 | Tests: trigger, rollback, per-step failure at database level | tester | 4 | T-09 | todo |
