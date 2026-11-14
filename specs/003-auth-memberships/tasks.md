@@ -50,7 +50,7 @@
 | AUTH-T-29 | Tests: login unit and integration | tester | 6b | T-28 | done |
 | AUTH-T-30 | E2E: login | tester | 6b | T-28, T-27 | done |
 | AUTH-T-31 | `users` and `tenants` queries, `getActiveTenant` | developer | 6c | T-20, T-08 | done |
-| AUTH-T-32 | `/dashboard`: guarded shell, company name, empty state, skeleton, error paths | developer | 6c | T-28, T-31 | todo |
+| AUTH-T-32 | `/dashboard`: guarded shell, company name, empty state, skeleton, error paths | developer | 6c | T-28, T-31 | done |
 | AUTH-T-33 | Redirects for signed-in visitors on `/login` and `/signup`, outage rendering | developer | 6c | T-32 | todo |
 | AUTH-T-34 | Tests: dashboard unit and integration | tester | 6c | T-32 | todo |
 | AUTH-T-35 | E2E: dashboard, session handling, redirects | tester | 6c | T-33, T-30 | todo |
@@ -469,6 +469,7 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Dependencies:** T-32.
 - **Note added after T-19:** `getClaims()` in `src/proxy.ts` is not wrapped in a try/catch. Wrap it so an Auth outage never makes the proxy throw (the request continues with the CSP and no cookie change), so `/login` and `/signup` can render their outage state.
 - **Note added after T-22:** in the same commit add the test in `src/proxy.session.test.ts`: `getClaims` mocked with `mockRejectedValue(new TypeError("fetch failed"))`, expect status 200, the CSP present and no `set-cookie`. T-34 and T-35 also cover the layout-level form of mechanism (b) (no session or tampered cookie gives a redirect to `/login` and no content), which could not be tested before the dashboard layout exists.
+- **Note added after T-32:** the approved wireframe says the dashboard skeleton (`src/app/dashboard/loading.tsx`) appears only after about 300 ms; T-32 left it immediate because no component had a delay. Add the delay in this task's commit (CSS-only delayed reveal, no layout shift, no client JS if possible) so it matches the wireframe.
 
 ### AUTH-T-34 Tests: dashboard unit and integration
 - **Assignee:** tester

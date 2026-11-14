@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -23,6 +24,8 @@ type AppShellProps = {
    * "Log out" Button here (design system 5.2).
    */
   userMenu?: ReactNode;
+  /** When set, the sidebar wordmark links here (the signed-in home page). */
+  wordmarkHref?: string;
   /** Overrides the browser path for the active nav item (showcase, tests). */
   activePath?: string;
   /** The page: normally a `PageHeader` followed by the content. */
@@ -38,6 +41,7 @@ export function AppShell({
   companyName,
   navGroups,
   userMenu,
+  wordmarkHref,
   activePath,
   children,
 }: AppShellProps) {
@@ -52,7 +56,13 @@ export function AppShell({
       </a>
       <Sidebar drawerTitle="Navigation">
         <SidebarHeader closeLabel="Close navigation">
-          <Wordmark />
+          {wordmarkHref ? (
+            <Link href={wordmarkHref} className="rounded-sm focus-ring">
+              <Wordmark />
+            </Link>
+          ) : (
+            <Wordmark />
+          )}
         </SidebarHeader>
         <SidebarContent>
           <AppShellNav groups={navGroups} activePath={activePath} />
@@ -61,7 +71,13 @@ export function AppShell({
       <SidebarInset>
         <header className="sticky top-0 z-sticky flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6 lg:px-8">
           <SidebarTrigger aria-label="Open navigation" />
-          <p className="min-w-0 flex-1 truncate font-medium">{companyName}</p>
+          {/* `title` gives sighted users the full name when it is truncated. */}
+          <p
+            title={companyName}
+            className="min-w-0 flex-1 truncate font-medium"
+          >
+            {companyName}
+          </p>
           {userMenu ? <div className="shrink-0">{userMenu}</div> : null}
         </header>
         <main
