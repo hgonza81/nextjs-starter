@@ -14,7 +14,7 @@ ADR 0005 says the active tenant is explicit request context, validated on every 
 
 ## Decision
 Option 1, as a bounded amendment to ADR 0005 for this epic only.
-- `getActiveTenant(ctx)` in the `tenants` module selects the earliest membership (by `memberships.created_at`, tie-break `id`) of the verified user and is the only code that encodes this rule. Pages obtain `ctx` from `auth` and pass it in; modules do not import each other.
+- `getActiveTenant(ctx)` in the `tenants` module selects the earliest membership (by `memberships.created_at`, tie-break `tenant_id`, since `memberships` has no `id` column) of the verified user and is the only code that encodes this rule. Pages obtain `ctx` from `auth` and pass it in; modules do not import each other.
 - A user with no membership or no profile gets the platform error page on `/dashboard`, with no content leak (D7).
 - ADR 0005's other rules stand: tenant-owned tables carry `tenant_id` and RLS, membership checks use `SECURITY DEFINER` helpers, authorization is re-checked in server code. `public.is_tenant_member(uuid)` is created now as the policy template.
 - The rule is replaced, with no table change, by a validated cookie or path segment plus a default-company column when the switcher epic arrives; that replacement supersedes this ADR.

@@ -140,7 +140,7 @@ New AC (login):
 | AUTH-FR-07 | Sign-out ends this session only (local scope: other devices stay signed in), removes the Auth cookies and lands on `/login`; a failure keeps the user on the dashboard with an error toast and a retry. | AUTH-FL-04-AC-1 to AC-6 |
 | AUTH-FR-08 | Signed-in users visiting `/login` or `/signup` are redirected to `/dashboard`; query strings never produce an external redirect. During an Auth outage `/login` and `/signup` still render. | AUTH-FL-05-AC-1 to AC-5 |
 | AUTH-FR-09 | The authentication email is not changeable through the app: no screen, form field or app endpoint changes it, and the profile holds no email. (GoTrue's own user-update endpoint is a known gap, see `backlog.md`.) | AUTH-FL-01-AC-11 |
-| AUTH-FR-12 | The active company shown is resolved only by `getActiveTenant(ctx)` (earliest membership, tie-break `id`). A verified user with no membership or no profile gets the platform error page. | AUTH-FL-03-AC-8, AC-9 |
+| AUTH-FR-12 | The active company shown is resolved only by `getActiveTenant(ctx)` (earliest membership, tie-break `tenant_id`, since `memberships` has no `id` column). A verified user with no membership or no profile gets the platform error page. | AUTH-FL-03-AC-8, AC-9 |
 
 New AC (session handling and dashboard; from tester draft):
 
@@ -151,7 +151,7 @@ New AC (session handling and dashboard; from tester draft):
 | AUTH-FL-03-AC-6 | Given the Auth service is unreachable, When opening `/dashboard`, Then the platform error page is shown (not a redirect, not dashboard content). On login or sign-up the same outage is the form-level error on submit. |
 | AUTH-FL-03-AC-7 | Given a signed-in user, When the page is rendered, Then the dashboard layout and page verify the session themselves (the proxy is not the boundary): a request that bypasses the proxy refresh still gets no content without a valid session. |
 | AUTH-FL-03-AC-8 | Given a verified user with no membership row, or no profile row, When opening `/dashboard`, Then the platform error page is shown, the event is logged, and no content leaks. |
-| AUTH-FL-03-AC-9 | Given a user with the company name displayed, When the active company is resolved, Then it comes only from `getActiveTenant`; a unit test fixes the earliest-membership rule (tie-break by `id`). |
+| AUTH-FL-03-AC-9 | Given a user with the company name displayed, When the active company is resolved, Then it comes only from `getActiveTenant`; a unit test fixes the earliest-membership rule (tie-break by `tenant_id`). |
 | AUTH-FL-03-AC-10 | Loading state. Given a signed-in user on a slow connection, When `/dashboard` is loading, Then the loading skeleton of the wireframes shows and no dashboard data or sign-in form flashes. |
 | AUTH-FL-03-AC-11 | Database failure while loading. Given a verified user and a failing database read (injected), When opening `/dashboard`, Then the platform error page is shown and no partial content leaks. |
 | AUTH-FL-04-AC-7 | Local scope. Given a user signed in on two browsers (separate sessions), When they sign out in browser 1, Then browser 2 stays signed in. |
