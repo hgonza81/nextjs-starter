@@ -198,22 +198,19 @@ describe("sign-up schema: password (AUTH-FR-02, AUTH-NFR-03, AUTH-FL-01-AC-18)",
     ["8 characters", "a".repeat(8)],
     ["8 spaces (never trimmed)", " ".repeat(8)],
     ["8 emoji (32 bytes)", "😀".repeat(8)],
-    ["72 ASCII bytes", "a".repeat(72)],
-    ["18 emoji (72 bytes)", "😀".repeat(18)],
-    ["36 two-byte characters (72 bytes)", "é".repeat(36)],
+    ["18 characters", "a".repeat(18)],
+    ["18 emoji", "😀".repeat(18)],
+    ["18 two-byte characters", "é".repeat(18)],
+    ["18 spaces (never trimmed)", " ".repeat(18)],
   ])("AUTH-FL-01-AC-18: accepts %s", (_label, value) => {
     expect(withPassword(value)).toBeUndefined();
   });
 
   it.each([
-    ["73 ASCII bytes", "a".repeat(73)],
-    ["25 emoji (100 bytes, 50 UTF-16 units)", "😀".repeat(25)],
-    ["19 emoji (76 bytes)", "😀".repeat(19)],
-    ["37 two-byte characters (74 bytes)", "é".repeat(37)],
-    [
-      "71 ASCII characters plus one two-byte character (73 bytes)",
-      "a".repeat(71) + "é",
-    ],
+    ["19 characters", "a".repeat(19)],
+    ["19 emoji (38 UTF-16 units)", "😀".repeat(19)],
+    ["19 two-byte characters", "é".repeat(19)],
+    ["18 characters plus one emoji", "a".repeat(18) + "😀"],
   ])("AUTH-FL-01-AC-18: rejects %s as too long", (_label, value) => {
     expect(withPassword(value)).toEqual([signUp.errors.passwordTooLong]);
   });
@@ -232,8 +229,8 @@ describe("sign-up schema: password (AUTH-FR-02, AUTH-NFR-03, AUTH-FL-01-AC-18)",
     expect(result.data?.confirmPassword).toBe(value);
   });
 
-  it("AUTH-NFR-03: counts the spaces of a padded password toward the byte limit", () => {
-    expect(withPassword(" " + "a".repeat(72))).toEqual([
+  it("AUTH-NFR-03: counts the spaces of a padded password toward the character limit", () => {
+    expect(withPassword(" " + "a".repeat(18))).toEqual([
       signUp.errors.passwordTooLong,
     ]);
   });
@@ -408,7 +405,7 @@ describe("login schema (AUTH-FR-05)", () => {
   it.each([
     ["1 character", "x"],
     ["shorter than the sign-up minimum", "abc"],
-    ["longer than 72 bytes", "a".repeat(200)],
+    ["longer than 18 characters", "a".repeat(200)],
     ["25 emoji", "😀".repeat(25)],
     // Current behavior: the password is never trimmed, so a single space is a
     // non-empty password and passes the schema (the spec is silent).

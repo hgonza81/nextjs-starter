@@ -8,13 +8,6 @@ function countCharacters(value: string): number {
   return [...value].length;
 }
 
-const utf8Encoder = new TextEncoder();
-
-/** UTF-8 byte length: the unit of the bcrypt and GoTrue password limit (D4). */
-function countUtf8Bytes(value: string): number {
-  return utf8Encoder.encode(value).length;
-}
-
 type LengthMessages = {
   /** Shown for an empty or whitespace-only value and for a missing or non-string one. */
   readonly required: string;
@@ -76,10 +69,12 @@ export function emailField(messages: {
 }
 
 const PASSWORD_MIN_CHARACTERS = 8;
-const PASSWORD_MAX_BYTES = 72;
+// 18 code points are at most 72 UTF-8 bytes (4 bytes each), so the bcrypt and
+// GoTrue limit of 72 bytes can never be exceeded, whatever the characters (D4).
+const PASSWORD_MAX_CHARACTERS = 18;
 
 /**
- * Sign-up password: 8 characters minimum, 72 UTF-8 bytes maximum, never
+ * Sign-up password: 8 characters minimum, 18 characters maximum, never
  * trimmed (leading and trailing spaces are part of the password, D4).
  */
 export function newPasswordField(messages: {
@@ -94,7 +89,7 @@ export function newPasswordField(messages: {
         context.addIssue({ code: "custom", message: messages.required });
       } else if (countCharacters(value) < PASSWORD_MIN_CHARACTERS) {
         context.addIssue({ code: "custom", message: messages.tooShort });
-      } else if (countUtf8Bytes(value) > PASSWORD_MAX_BYTES) {
+      } else if (countCharacters(value) > PASSWORD_MAX_CHARACTERS) {
         context.addIssue({ code: "custom", message: messages.tooLong });
       }
     });

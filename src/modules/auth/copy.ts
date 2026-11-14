@@ -12,8 +12,7 @@
  * - `signUp.errors.firstNameTooLong`: First name field, over 100 characters.
  * - `signUp.errors.lastNameTooLong`: Last name field, over 100 characters.
  * - `shared.emailTooLong`: Email field on sign-up and login, over 254 characters.
- * - `signUp.errors.passwordTooLong`: Password field on sign-up, over 72 bytes.
- *   It says "bytes", never "characters", because multi-byte characters count more.
+ * - `signUp.errors.passwordTooLong`: Password field on sign-up, over 18 characters.
  *   Login has no maximum message: an over-long password is simply a wrong one.
  * App shell chrome that already lives in shared components (skip link,
  * "Open navigation", "Loading…", wordmark) is intentionally not duplicated.
@@ -55,8 +54,7 @@ export const authCopy = {
       lastNameTooLong: "Use 100 characters or fewer.",
       passwordRequired: "Enter a password.",
       passwordTooShort: "Use at least 8 characters.",
-      passwordTooLong:
-        "Use 72 bytes or fewer. Accented letters and symbols count as more than one.",
+      passwordTooLong: "Use 18 characters or fewer.",
       confirmPasswordRequired: "Confirm your password.",
       confirmPasswordMismatch:
         "Passwords don't match. Check both and try again.",

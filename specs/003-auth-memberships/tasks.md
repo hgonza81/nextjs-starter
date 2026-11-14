@@ -65,9 +65,10 @@
 | AUTH-T-44 | Focused security verification of RLS and authentication (fresh tester) | tester | 8 | T-43 | todo |
 | AUTH-T-45 | Designer comparison with the approved wireframes and design system | ui-ux-designer | 8 | T-43 (Independent of T-44) | todo |
 | AUTH-T-46 | Final acceptance | product-manager | 8 | T-44, T-45 | todo |
-| AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | todo |
+| AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | done |
+| AUTH-T-48 | Fix: flaky `set-updated-at` test (PH-AC-69) that fails the `test:db` gate | tester | 5 | T-47 | todo |
 
-Count by assignee: developer 21, tester 20, architect 3, ui-ux-designer 2, product-manager 1. Total 47 (T-47 is a fix task added during execution).
+Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, product-manager 1. Total 48 (T-47 and T-48 are fix tasks added during execution).
 
 ---
 
@@ -256,7 +257,7 @@ Count by assignee: developer 21, tester 20, architect 3, ui-ux-designer 2, produ
 - **Goal:** one schema for client and server.
 - **Requirements:** AUTH-FR-02, 05; AUTH-NFR-03; decision D4.
 - **Read first:** spec 5 (D4), 6.1 (AUTH-FR-02, AC-15, AC-18), 6.2 (AUTH-FR-05); ADR 0011 and 0014 (`zod-jitless` rule); `src/lib/zod-jitless.ts`, `src/lib/errors.ts` (`fieldErrorsFromZod`); the constants file.
-- **Do:** sign-up and login schemas: first and last name trim, 1 to 100 Unicode characters; company trim, 2 to 100; email trim, lowercase, valid format, at most 254; password 8 to 72 UTF-8 bytes, never trimmed; confirmation equal to password (error on the confirmation field); login: email as above, password only non-empty (not trimmed); whitespace-only is empty; error messages are constants keys from T-14 and T-15; client files import `@/lib/zod-jitless` first.
+- **Do:** sign-up and login schemas: first and last name trim, 1 to 100 Unicode characters; company trim, 2 to 100; email trim, lowercase, valid format, at most 254; password 8 to 18 characters (Unicode code points; amended by T-47), never trimmed; confirmation equal to password (error on the confirmation field); login: email as above, password only non-empty (not trimmed); whitespace-only is empty; error messages are constants keys from T-14 and T-15; client files import `@/lib/zod-jitless` first.
 - **Acceptance:** gates pass; scratch parse of boundary values behaves as D4.
 - **Out of scope:** actions, forms, tests (T-17).
 - **Output:** schema files in the `auth` module or `src/lib` as the architect's section names. Commit scope `feat(auth)`.
@@ -267,7 +268,7 @@ Count by assignee: developer 21, tester 20, architect 3, ui-ux-designer 2, produ
 - **Goal:** table-driven boundary tests of the shared schemas.
 - **Requirements:** AUTH-FR-02, 05; AUTH-NFR-03, 06; AUTH-FL-01-AC-15, AC-18.
 - **Read first:** spec 10 (first row), 6.1 (AC-15, AC-18); the schemas and constants file.
-- **Do:** `it.each` cases: password 7/8 characters, 72/73 bytes, a 25-emoji (over 72 bytes) password rejected, leading and trailing spaces kept unchanged; names 0/1/100/101 and whitespace-only; company 1/2/100/101; email 254/255, format, trim and lowercase; Unicode characters counted not UTF-16 units (emoji, combined characters); confirmation mismatch; login accepts any non-empty password; each case asserts the constants key per field.
+- **Do:** `it.each` cases: password 7/8 characters, 18/19 characters (including 18 and 19 emoji), a 19-emoji password rejected, leading and trailing spaces kept unchanged; names 0/1/100/101 and whitespace-only; company 1/2/100/101; email 254/255, format, trim and lowercase; Unicode characters counted not UTF-16 units (emoji, combined characters); confirmation mismatch; login accepts any non-empty password; each case asserts the constants key per field.
 - **Acceptance:** gates pass; deleting a limit makes a case fail (temporary mutation).
 - **Out of scope:** production code (report defects), server-side tests (T-25).
 - **Output:** test file. Commit scope `test(auth)`.
@@ -364,7 +365,7 @@ Count by assignee: developer 21, tester 20, architect 3, ui-ux-designer 2, produ
 - **Goal:** the server rejects what the client would block, and stores what it should.
 - **Requirements:** AUTH-FR-02, 10, 09; AUTH-FL-01-AC-8, AC-11, AC-15, AC-16, AC-17, AC-18 (server half).
 - **Read first:** spec 6.1, 10 (rows 3 and 4); the sign-up action; user factory (T-03).
-- **Do:** call the action directly (bypassing the client): invalid email, mismatched confirmation, short password, over-limit and whitespace-only values return `validation` with the field and create zero rows (AC-8, 15, 18; at-limit values accepted); hostile names (`<script>alert(1)</script>`, `Robert'); DROP TABLE`) stored verbatim (AC-16, storage half); stored `created_by`, `user_id`, tenant name (AC-17); profile has no email and no email-change path exists in the app (AC-11, spec AUTH-FR-09); counted in Unicode characters and bytes for the password.
+- **Do:** call the action directly (bypassing the client): invalid email, mismatched confirmation, short password, over-limit and whitespace-only values return `validation` with the field and create zero rows (AC-8, 15, 18; at-limit values accepted); hostile names (`<script>alert(1)</script>`, `Robert'); DROP TABLE`) stored verbatim (AC-16, storage half); stored `created_by`, `user_id`, tenant name (AC-17); profile has no email and no email-change path exists in the app (AC-11, spec AUTH-FR-09); counted in Unicode characters for the password too (18 maximum).
 - **Acceptance:** `pnpm test` passes (integration project) and cleans up every user; each AC has a named test.
 - **Out of scope:** production code (report defects), atomicity and duplicates (T-26).
 - **Output:** test files. Commit scope `test(auth)`.
@@ -626,6 +627,16 @@ Count by assignee: developer 21, tester 20, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** any change to the minimum, trimming, login, the database or the trigger.
 - **Output:** the files above. Commit scope `fix(auth)`.
 - **Dependencies:** T-17.
+
+### AUTH-T-48 Fix: flaky `set-updated-at` test
+- **Assignee:** tester
+- **Goal:** `tests/db/set-updated-at.test.ts` (PH-AC-69, "a client-supplied updated_at is overwritten") fails intermittently (several runs in a row during T-18) and blocks the `test:db` gate that every task needs.
+- **Read first:** `tests/db/set-updated-at.test.ts`, the `set_updated_at` trigger migration, `specs/003-auth-memberships/backlog.md` ("Flaky test found during AUTH-T-11"), `tests/utils/`.
+- **Do:** find the real cause (suspected: the test compares `updated_at` at millisecond resolution, so two writes in the same millisecond tie, or a clock tie inside one transaction) and fix the test so it is deterministic (for example wait for a clock tick between writes, or compare with the database clock at microsecond precision) without weakening what PH-AC-69 proves. If the cause is in the trigger, report it instead of hiding it.
+- **Acceptance:** the file passes 20 times in a row (`pnpm exec vitest run --project db tests/db/set-updated-at.test.ts` or the repo's equivalent), `pnpm test:db` passes 3 times in a row, gates pass; the backlog entry is marked fixed.
+- **Out of scope:** any other test or production code.
+- **Output:** the test file, `backlog.md`. Commit scope `test(db)`.
+- **Dependencies:** T-47.
 
 ---
 
