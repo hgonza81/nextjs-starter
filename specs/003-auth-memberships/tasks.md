@@ -41,7 +41,7 @@
 | AUTH-T-20 | Modules `auth`, `users`, `tenants`; `VerifiedContext`; `defineAuthedAction` | developer | 5 | T-18, T-13 | done |
 | AUTH-T-21 | Failure-injection seams for sign-up, login, sign-out | developer | 5 | T-07, T-20 | done |
 | AUTH-T-22 | Tests: foundation (factories, proxy, authed wrapper, seams) | tester | 5 | T-19, T-20, T-21 | done |
-| AUTH-T-23 | Sign-up action | developer | 6a | T-09, T-16, T-20, T-21, T-15 | todo |
+| AUTH-T-23 | Sign-up action | developer | 6a | T-09, T-16, T-20, T-21, T-15 | done |
 | AUTH-T-24 | `/signup` screen | developer | 6a | T-23, T-15 | todo |
 | AUTH-T-25 | Tests: sign-up integration A (server validation, limits, stored data) | tester | 6a | T-23 | todo |
 | AUTH-T-26 | Tests: sign-up integration B (atomicity, duplicates, concurrency, direct Auth, no mail) | tester | 6a | T-23, T-03, T-12 | todo |
@@ -360,6 +360,7 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** E2E tests (T-27), redirect for signed-in visitors (T-33), dashboard content.
 - **Output:** `src/app/signup/*`. Commit scope `feat(app)`.
 - **Dependencies:** T-23, T-15.
+- **Note added after T-23:** the sign-up action returns `unexpected` (not `serverFailure` text) for every non-duplicate failure, because `defineAction` replaces the message; the screen must show `authCopy.signUp.errors.serverFailure` as the form-level Alert whenever the result is `unexpected`. A duplicate email arrives as a `validation` result with `fieldErrors.email`.
 
 ### AUTH-T-25 Tests: sign-up integration A (server validation, limits, stored data)
 - **Assignee:** tester
@@ -371,6 +372,7 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** production code (report defects), atomicity and duplicates (T-26).
 - **Output:** test files. Commit scope `test(auth)`.
 - **Dependencies:** T-23.
+- **Note added after T-23:** server failures (fault seam, any non-duplicate Auth error) are asserted as an `unexpected` result with a `ref` and no Auth, database or submitted-value text; the UI copy is asserted in the E2E (T-27).
 
 ### AUTH-T-26 Tests: sign-up integration B (atomicity, duplicates, concurrency, direct Auth, no mail)
 - **Assignee:** tester

@@ -6,3 +6,4 @@ export { authCopy } from "./copy";
 export { defineAuthedAction } from "./define-authed-action";
 export { getUser, type GetUserOutcome } from "./get-user";
 export type { VerifiedContext } from "./verified-context";
+export { signUp } from "./actions/sign-up";
