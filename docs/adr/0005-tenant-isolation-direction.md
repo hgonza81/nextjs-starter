@@ -32,5 +32,8 @@ Seams for deferred features: roles and invitations attach through nullable colum
 - Negative: isolation correctness depends on policy quality and `withRls`; policy repetition across many tables needs standard templates (to be designed in 002).
 - Revisit per the triggers above.
 
+## Amendment (2026-11-13)
+For epic 003 only, the "never inferred from the user's only tenant" rule is relaxed: the dashboard uses the earliest membership through one function. See [ADR 0019](0019-active-company-earliest-membership.md). All other rules here stand; this ADR stays Accepted.
+
 ## References
 - AGENTS.md; specs/001-foundations/reviews/architect.md (round 1 and 2); ADR 0003.

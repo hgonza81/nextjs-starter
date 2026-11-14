@@ -35,3 +35,6 @@ See [0000-template.md](0000-template.md).
 | [0014](0014-security-headers-and-csp.md) | Security headers and CSP | Accepted |
 | [0015](0015-error-model-and-action-wrapper.md) | Error model, Result type and action wrapper | Accepted |
 | [0016](0016-pagination.md) | Pagination | Accepted |
+| [0017](0017-sign-up-atomicity-via-auth-trigger.md) | Sign-up atomicity through a SECURITY DEFINER trigger on auth.users | Accepted |
+| [0018](0018-server-only-auth-session-model.md) | Server-only Auth session model with httpOnly cookies | Accepted |
+| [0019](0019-active-company-earliest-membership.md) | Active company is the earliest membership (amends 0005) | Accepted |
