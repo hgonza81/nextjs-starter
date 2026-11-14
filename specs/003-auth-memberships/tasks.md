@@ -29,7 +29,7 @@
 | AUTH-T-08 | Migration: `profiles`, `tenants`, `memberships`, RLS, grants, `is_tenant_member` | developer | 4 | T-07 | done |
 | AUTH-T-09 | Migration: `handle_new_user` trigger | developer | 4 | T-08 | done |
 | AUTH-T-10 | Schema guard: `tenant_id` rule and allowlist entries | tester | 4 | T-08 | done |
-| AUTH-T-11 | Tests: RLS allow/deny matrix | tester | 4 | T-08 (Independent of T-10) | todo |
+| AUTH-T-11 | Tests: RLS allow/deny matrix | tester | 4 | T-08 (Independent of T-10) | done |
 | AUTH-T-12 | Tests: trigger, rollback, per-step failure at database level | tester | 4 | T-09 | todo |
 | AUTH-T-13 | Architect check of the data layer | architect | 4 | T-10, T-11, T-12 | todo |
 | AUTH-T-14 | Shared copy constants file (wireframe copy) | developer | 5 | T-07 | todo |

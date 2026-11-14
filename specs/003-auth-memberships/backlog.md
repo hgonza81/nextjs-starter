@@ -8,3 +8,7 @@
     4. **Email case:** already covered by Spike 1 (ADR 0017, "Spike outcome", item 4); not repeated.
     - **Consequence for D6:** assumption not disproved: no limiter in this epic. Before production: (a) check the real limit and IP behavior on the cloud project (add to the pre-deploy checklist); (b) decide between `Sb-Forwarded-For` with a secret key or an app-side limiter at the seam `src/proxy.ts` (visitor IP from the platform's forwarded header), in a later epic with its own ADR.
 - Known gap (AUTH-FR-09): GoTrue's own user-update endpoint is reachable with the public anon key plus a user token, so an email change could bypass the app (with `enable_confirmations = false` it may apply without confirmation). The app offers no way to change the email; the architect may close the gap later by Auth config or a proxy.
+
+## Flaky test found during AUTH-T-11
+
+- `tests/db/set-updated-at.test.ts` (PH-AC-69, "a client-supplied updated_at is overwritten") failed once in a full `pnpm test:db` run and passed on every re-run. Likely cause: it compares `updated_at` with `getTime()` (millisecond resolution), so two writes in the same millisecond tie. Fix: wait for a clock tick or compare at microsecond precision. Not caused by epic 003.
