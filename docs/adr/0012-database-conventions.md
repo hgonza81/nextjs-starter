@@ -39,6 +39,9 @@ The strict rules stay (no refinement of rule 1: only two tables are affected, an
 
 Conflicts the requirements leave open (epic 003 spec decides; do not allowlist silently): the epic 003 column lists have no `updated_at` for `profiles` or `memberships`, so rules 3 and 4 fail unless the columns and the trigger are added. Recommendation: `profiles` gets `updated_at` and the trigger (names are editable); `memberships` rows are immutable until the `role` column arrives, so allowlist `updated-at-timestamptz` and `set-updated-at-trigger` for it with that reason and remove both entries when `role` is added. `tenants.created_by` is a domain column, not the audit convention (C1); its FK needs an explicit `ON DELETE` (rule 6) and an index (rule 7).
 
+## Confirmation (AUTH-T-13, 2026-11-13): epic 003 migrations
+Reviewed against `20261113130000_profiles_tenants_memberships.sql`. The recommendation above was adopted: `profiles` has `updated_at` and the `set_updated_at` trigger, and `tenants.created_by` is `ON DELETE SET NULL` with an index. `CONVENTION_ALLOWLIST` therefore has four entries, not two: the two named in the table plus `memberships` / `updated-at-timestamptz` and `memberships` / `set-updated-at-trigger` (rows are immutable until `role` exists; remove both entries in that migration). A `tests/db` case checks the list is exact in both directions. Policies use `(select auth.uid())`, `is_tenant_member` is the only definer helper and is non-recursive (`memberships_select_own` does not call it).
+
 ## Spike outcome
 PH-T-41, run on the local Postgres 17.11 against the real role setup (migrations 20261112120000 and 20261112130000). Throwaway function and tables were created as `postgres`, exercised as `app_backend` with `set local role authenticated` (what `withRls` does), then dropped; `pnpm db:reset` restored the migrations-only state. No assumption of this ADR was disproved.
 

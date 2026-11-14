@@ -31,7 +31,7 @@
 | AUTH-T-10 | Schema guard: `tenant_id` rule and allowlist entries | tester | 4 | T-08 | done |
 | AUTH-T-11 | Tests: RLS allow/deny matrix | tester | 4 | T-08 (Independent of T-10) | done |
 | AUTH-T-12 | Tests: trigger, rollback, per-step failure at database level | tester | 4 | T-09 | done |
-| AUTH-T-13 | Architect check of the data layer | architect | 4 | T-10, T-11, T-12 | todo |
+| AUTH-T-13 | Architect check of the data layer | architect | 4 | T-10, T-11, T-12 | done |
 | AUTH-T-14 | Shared copy constants file (wireframe copy) | developer | 5 | T-07 | todo |
 | AUTH-T-15 | Designer: error copy for the D4 limits | ui-ux-designer | 5 | T-14 | todo |
 | AUTH-T-16 | Shared Zod schemas with limits | developer | 5 | T-07, T-15 | todo |
