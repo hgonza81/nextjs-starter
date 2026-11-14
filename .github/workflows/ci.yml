@@ -127,15 +127,17 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Only Postgres and the Kong gateway are needed so far: no test touches
-      # Auth, Storage or Realtime. Kong stays because the FND-FR-08 test checks
-      # that the gateway answers 503 for the disabled Data API (without it the
-      # request is refused and the test fails). Remove services from this list
-      # when an epic needs them.
+      # Postgres, Kong and Auth (gotrue) run, plus the mail catcher (mailpit,
+      # needed for AUTH-FL-01-AC-22: proving sign-up sends no mail). Kong is
+      # also what the FND-FR-08 test needs (503 for the disabled Data API) and
+      # it fronts Auth. Excluded: what epic 003 does not touch (Realtime,
+      # Storage, imgproxy, PostgREST because the Data API is disabled, Studio,
+      # postgres-meta, Edge Runtime, analytics, vector, supavisor). Remove
+      # services from this list when an epic needs them.
       - name: Start local Supabase
         run: >-
           pnpm db:start
-          -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Apply migrations and seed
         run: pnpm db:reset
 
@@ -158,7 +160,28 @@ jobs:
       # System dependencies are not cached, so they are installed every run.
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # The E2E and integration runs talk to the real Auth service, so they
+      # get the real local URL and anon key instead of the workflow-level
+      # placeholders. The values are local-only and not secrets, but the key
+      # is masked anyway and passed only to this step (via step outputs).
+      - name: Read local Supabase values
+        id: supabase
+        run: |
+          status="$(pnpm --silent exec supabase status -o env)"
+          API_URL="$(echo "${status}" | sed -n 's/^API_URL="\(.*\)"$/\1/p')"
+          ANON_KEY="$(echo "${status}" | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p')"
+          if [ -z "${API_URL}" ] || [ -z "${ANON_KEY}" ]; then
+            echo "::error::Could not read API_URL and ANON_KEY from supabase status."
+            exit 1
+          fi
+          echo "::add-mask::${ANON_KEY}"
+          echo "url=${API_URL}" >> "$GITHUB_OUTPUT"
+          echo "anon_key=${ANON_KEY}" >> "$GITHUB_OUTPUT"
+      - name: Run E2E tests
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ steps.supabase.outputs.url }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ steps.supabase.outputs.anon_key }}
+        run: pnpm test:e2e
 
       - name: Upload Playwright report
         if: failure()

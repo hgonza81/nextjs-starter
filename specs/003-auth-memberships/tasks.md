@@ -1,6 +1,6 @@
 # 003 - Auth and memberships: tasks
 
-**Status:** Draft (spec approved 2026-11-13; this list awaits the traceability check and the Product Owner's approval; not executable until approved)
+**Status:** Approved by the Product Owner 2026-11-13 (execution ordered); executing
 **Spec:** [spec.md](spec.md) (Approved). IDs: `AUTH-T-NN`; requirements `AUTH-FR-NN` / `AUTH-NFR-NN`; criteria `AUTH-FL-nn-AC-n` (spec section 6 plus `flows.md` section 6). In task text `T-NN` means `AUTH-T-NN`, and a bare `AC-n` after a flow ID means that flow's criterion.
 **Execution rules** (`specs/README.md`, "Task execution"): every task is run by a NEW agent with a fresh context, sequentially by default, hand-off through files only. The orchestrator updates the Status column after each task. A task that fails verification is not reopened in place: the orchestrator adds a fix task (next free ID) for a new agent and re-runs the verification.
 
@@ -19,7 +19,7 @@
 
 | ID | Title | Assignee | Slice | Depends on | Status |
 |----|-------|----------|-------|------------|--------|
-| AUTH-T-01 | Stack: `gotrue` and mail catcher in CI and local, `config.toml` values | developer | 0 | none | todo |
+| AUTH-T-01 | Stack: `gotrue` and mail catcher in CI and local, `config.toml` values | developer | 0 | none | done |
 | AUTH-T-02 | Test: `config.toml` precondition (AUTH-NFR-08) | tester | 0 | T-01 | todo |
 | AUTH-T-03 | Second Playwright project, per-test user factory, mail catcher helper | tester | 0 | T-01 | todo |
 | AUTH-T-04 | Spike 1: trigger atomicity through real GoTrue | developer | 1 | T-01 | todo |
