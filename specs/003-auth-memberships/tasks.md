@@ -42,7 +42,7 @@
 | AUTH-T-21 | Failure-injection seams for sign-up, login, sign-out | developer | 5 | T-07, T-20 | done |
 | AUTH-T-22 | Tests: foundation (factories, proxy, authed wrapper, seams) | tester | 5 | T-19, T-20, T-21 | done |
 | AUTH-T-23 | Sign-up action | developer | 6a | T-09, T-16, T-20, T-21, T-15 | done |
-| AUTH-T-24 | `/signup` screen | developer | 6a | T-23, T-15 | todo |
+| AUTH-T-24 | `/signup` screen | developer | 6a | T-23, T-15 | done |
 | AUTH-T-25 | Tests: sign-up integration A (server validation, limits, stored data) | tester | 6a | T-23 | todo |
 | AUTH-T-26 | Tests: sign-up integration B (atomicity, duplicates, concurrency, direct Auth, no mail) | tester | 6a | T-23, T-03, T-12 | todo |
 | AUTH-T-27 | E2E: sign-up | tester | 6a | T-24, T-03 | todo |

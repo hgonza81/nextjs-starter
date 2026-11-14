@@ -28,9 +28,15 @@ describe("PH-AC-19: no-console", () => {
     ["src/lib/utils.ts", "console.warn('x');\n"],
     ["src/components/a.tsx", "export const a = () => console.info('x');\n"],
     ["src/proxy.mts", "console.debug('x');\n"],
-  ])("PH-AC-19: reports console.* in %s", async (filePath, code) => {
-    expect(await ruleIds(filePath, code)).toContain("no-console");
-  });
+  ])(
+    "PH-AC-19: reports console.* in %s",
+    // The first lint of a file that imports a module barrel walks the whole
+    // import graph (import/no-cycle) and can exceed the 5 s default.
+    { timeout: 30_000 },
+    async (filePath, code) => {
+      expect(await ruleIds(filePath, code)).toContain("no-console");
+    },
+  );
 
   it("PH-AC-19: exempts src/lib/logger.ts", async () => {
     expect(

@@ -38,6 +38,11 @@ type FormFieldProps<
   hint?: ReactNode;
   /** Marks the field "(optional)"; required is the default and is unmarked. */
   isOptional?: boolean;
+  /**
+   * Renders the error text when it needs more than plain text, for example a
+   * link inside the message. Defaults to the message itself.
+   */
+  renderError?: (message: string) => ReactNode;
   /** Layout only (margin, width). */
   className?: string;
   /** Renders the control, for example `(field) => <Input {...field} />`. */
@@ -67,6 +72,7 @@ export function FormField<
   label,
   hint,
   isOptional = false,
+  renderError,
   className,
   children,
 }: FormFieldProps<TValues, TName>) {
@@ -117,7 +123,7 @@ export function FormField<
                   <span className="flex h-5 shrink-0 items-center">
                     <CircleAlert className="size-4" aria-hidden />
                   </span>
-                  <span>{errorMessage}</span>
+                  <span>{renderError?.(errorMessage) ?? errorMessage}</span>
                 </p>
               ) : null}
             </div>

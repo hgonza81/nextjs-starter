@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+
+import { AuthLayout } from "@/components/layout/auth-layout";
+import { TextLink } from "@/components/ui/text-link";
+import { authCopy, SignUpForm } from "@/modules/auth";
+
+export const metadata: Metadata = {
+  title: authCopy.signUp.title,
+};
+
+/** Sign-up screen (AUTH-FR-01): the layout and the link to log in; the form is a client component. */
+export default function SignUpPage() {
+  return (
+    <AuthLayout
+      title={authCopy.signUp.title}
+      description={authCopy.signUp.description}
+      footer={
+        <p className="flex flex-col items-center gap-1">
+          <span>{authCopy.signUp.loginPrompt}</span>
+          <TextLink href="/login">{authCopy.signUp.loginLink}</TextLink>
+        </p>
+      }
+    >
+      <SignUpForm />
+    </AuthLayout>
+  );
+}
