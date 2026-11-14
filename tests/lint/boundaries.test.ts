@@ -115,11 +115,6 @@ describe("FND-FR-12 (a): modules are imported only through their public API", ()
       'import { x } from "@/modules/auth";',
     ],
     [
-      "another module's public API",
-      "src/modules/users/service.ts",
-      'import { x } from "@/modules/auth";',
-    ],
-    [
       "same-module relative import",
       "src/modules/users/service.ts",
       'import { x } from "./internal";',
@@ -135,6 +130,43 @@ describe("FND-FR-12 (a): modules are imported only through their public API", ()
       'import { x } from "@/lib/utils";',
     ],
   ])("passes a legal import (%s)", async (_label, file, code) => {
+    expect(await lint(file, code)).not.toContain(IMPORTS);
+  });
+});
+
+describe("AUTH-T-20 (mechanism f): modules do not import each other", () => {
+  it.each([
+    [
+      "another module's public API",
+      "src/modules/users/service.ts",
+      'import { x } from "@/modules/auth";',
+    ],
+    [
+      "another module's public API from a nested folder",
+      "src/modules/users/a/service.ts",
+      'import { x } from "@/modules/tenants";',
+    ],
+    [
+      "the module's own alias",
+      "src/modules/users/index.ts",
+      'import { x } from "@/modules/users";',
+    ],
+  ])("reports %s", async (_label, file, code) => {
+    expect(await lint(file, code)).toContain(IMPORTS);
+  });
+
+  it.each([
+    [
+      "an own file with a relative path",
+      "src/modules/users/service.ts",
+      'import { x } from "./internal";',
+    ],
+    [
+      "shared lib and the data layer through the alias",
+      "src/modules/users/service.ts",
+      'import { x } from "@/lib/utils";\nimport { y } from "@/db";',
+    ],
+  ])("passes %s", async (_label, file, code) => {
     expect(await lint(file, code)).not.toContain(IMPORTS);
   });
 });

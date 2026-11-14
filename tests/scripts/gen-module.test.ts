@@ -229,10 +229,12 @@ describe("PH-AC-49, 50: lint, typecheck and boundary rules apply to a generated 
     );
   });
 
-  it("PH-AC-50: an added import through another module's public API passes lint", async () => {
+  it("AUTH-T-20: an added import through another module's public API fails lint (modules do not import each other)", async () => {
     const code = `${generatedContent("orders")}\nimport { x } from "@/modules/auth";\nexport const y = x;\n`;
 
-    expect(await lintAsModuleIndex("orders", code)).toEqual([]);
+    expect(await lintAsModuleIndex("orders", code)).toContain(
+      "no-restricted-imports",
+    );
   });
 
   it("PH-AC-49: the generated index.ts is valid TypeScript under strict settings", () => {

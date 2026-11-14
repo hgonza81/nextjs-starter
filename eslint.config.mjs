@@ -41,6 +41,16 @@ const climbsOutOfModule = (depth) => [
   },
 ];
 
+// (f, epic 003) Modules never import each other: pages compose module APIs.
+// A module reaches its own files with relative paths (ADR 0001 amendment).
+const noCrossModuleImports = [
+  {
+    group: ["@/modules", "@/modules/**"],
+    message:
+      "Modules must not import each other; compose them in the page or action that needs both (architecture, test mechanism (f)).",
+  },
+];
+
 // (d) The raw DB client (and schema/rls internals) is private to src/db.
 const dbInternals = [
   {
@@ -209,6 +219,7 @@ const boundaryRules = [
     rules: restrict(
       moduleInternalsViaAlias,
       dbInternals,
+      noCrossModuleImports,
       climbsOutOfModule(depth),
     ),
   })),

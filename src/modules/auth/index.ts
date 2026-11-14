@@ -1,0 +1,8 @@
+/**
+ * Public API of the `auth` module. Other code imports the module only through
+ * this file (`@/modules/auth`), never its internals (ADR 0001 rule 1).
+ */
+export { authCopy } from "./copy";
+export { defineAuthedAction } from "./define-authed-action";
+export { getUser, type GetUserOutcome } from "./get-user";
+export type { VerifiedContext } from "./verified-context";
