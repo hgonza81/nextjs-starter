@@ -2,15 +2,19 @@ import { type NextRequest, NextResponse } from "next/server";
 import { buildCsp } from "@/lib/csp";
 import { publicEnv } from "@/lib/env";
 import { serverEnv } from "@/lib/env.server";
+import { createProxySupabaseClient } from "@/lib/supabase/proxy";
 
 /**
- * Per-request nonce CSP (PH-FR-15, ADR 0014).
+ * Per-request nonce CSP (PH-FR-15, ADR 0014) plus Supabase session refresh
+ * (AUTH-NFR-02, ADR 0018).
  *
  * The CSP goes on the request headers too: Next reads the nonce from there
  * and stamps it on its own scripts during server rendering. The proxy is UX
- * and hardening, not an auth boundary. Epic 003 adds session refresh here.
+ * and hardening, not an auth boundary: it makes no authorization decision and
+ * never redirects for auth (AUTH-FL-03-AC-7); pages and actions authorize
+ * with `getUser()`.
  */
-export function proxy(request: NextRequest): NextResponse {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = buildCsp({
     nonce,
@@ -19,11 +23,35 @@ export function proxy(request: NextRequest): NextResponse {
     isDevelopment: serverEnv.NODE_ENV === "development",
   });
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("Content-Security-Policy", csp);
+  // The only place a response is created: `NextResponse.next` returns a fresh
+  // response, so a refresh that rebuilds it must re-apply nonce and CSP.
+  const buildResponse = (): NextResponse => {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("Content-Security-Policy", csp);
+    const next = NextResponse.next({ request: { headers: requestHeaders } });
+    next.headers.set("Content-Security-Policy", csp);
+    return next;
+  };
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set("Content-Security-Policy", csp);
+  let response = buildResponse();
+
+  const supabase = createProxySupabaseClient(request, (cookies, headers) => {
+    // Request cookies too: the page rendered in this same request must read
+    // the refreshed session.
+    cookies.forEach(({ name, value }) => request.cookies.set(name, value));
+    response = buildResponse();
+    cookies.forEach(({ name, value, options }) =>
+      response.cookies.set(name, value, options),
+    );
+    // Cache headers keep a CDN from caching a response that carries a session.
+    Object.entries(headers).forEach(([key, value]) =>
+      response.headers.set(key, value),
+    );
+  });
+
+  // Verifies locally and refreshes an expiring token; the result is unused.
+  await supabase.auth.getClaims();
+
   return response;
 }
 

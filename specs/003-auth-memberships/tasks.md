@@ -37,7 +37,7 @@
 | AUTH-T-16 | Shared Zod schemas with limits | developer | 5 | T-07, T-15 | done |
 | AUTH-T-17 | Tests: schema boundaries (unit) | tester | 5 | T-16 | done |
 | AUTH-T-18 | Supabase client factories and cookie options | developer | 5 | T-05, T-07 | done |
-| AUTH-T-19 | Proxy session refresh with CSP preserved | developer | 5 | T-18 | todo |
+| AUTH-T-19 | Proxy session refresh with CSP preserved | developer | 5 | T-18 | done |
 | AUTH-T-20 | Modules `auth`, `users`, `tenants`; `VerifiedContext`; `defineAuthedAction` | developer | 5 | T-18, T-13 | todo |
 | AUTH-T-21 | Failure-injection seams for sign-up, login, sign-out | developer | 5 | T-07, T-20 | todo |
 | AUTH-T-22 | Tests: foundation (factories, proxy, authed wrapper, seams) | tester | 5 | T-19, T-20, T-21 | todo |
@@ -331,6 +331,7 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** production code (report defects), E2E.
 - **Output:** test files. Commit scope `test(auth)`.
 - **Dependencies:** T-19, T-20, T-21.
+- **Note added after T-19:** also test that the proxy never fails the request when Auth is unreachable (mock `getClaims()` rejecting and returning an error): the response is still produced with the CSP and no auth cookie change.
 
 ---
 
@@ -463,6 +464,7 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** tests (T-35), a `next` parameter feature.
 - **Output:** edits to the two pages. Commit scope `feat(app)`.
 - **Dependencies:** T-32.
+- **Note added after T-19:** `getClaims()` in `src/proxy.ts` is not wrapped in a try/catch. Wrap it so an Auth outage never makes the proxy throw (the request continues with the CSP and no cookie change), so `/login` and `/signup` can render their outage state.
 
 ### AUTH-T-34 Tests: dashboard unit and integration
 - **Assignee:** tester
