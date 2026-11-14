@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Browser } from "@playwright/test";
+import postgres from "postgres";
 
 import { newId, randomSuffix, uniqueEmail } from "../../utils/ids";
 import { resolveLocalSupabase } from "./local-supabase";
@@ -20,11 +21,50 @@ export type AuthTestUser = {
   firstName: string;
   lastName: string;
   companyName: string;
-  /** Deletes the user (and, by cascade, what hangs on it). Safe to call twice. */
+  /** Deletes the user and the tenants they created (memberships cascade). Safe to call twice. */
   dispose: () => Promise<void>;
 };
 
 let adminClient: SupabaseClient | undefined;
+
+/**
+ * Runs one statement on a short-lived superuser connection (the Data API is
+ * disabled) and closes it, so callers never have to.
+ */
+async function withAdminSql<T>(
+  run: (sql: postgres.Sql) => Promise<T>,
+): Promise<T> {
+  const sql = postgres(resolveLocalSupabase().databaseMigrationUrl, {
+    max: 1,
+    onnotice: () => {},
+  });
+  try {
+    return await run(sql);
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+/**
+ * Ids of the tenants a user created. `tenants.created_by` becomes null when
+ * the user is deleted, so they must be read BEFORE the user is removed.
+ */
+function tenantIdsCreatedBy(userId: string): Promise<string[]> {
+  return withAdminSql(async (sql) => {
+    const rows = await sql<{ id: string }[]>`
+      select id from public.tenants where created_by = ${userId}`;
+    return rows.map((row) => row.id);
+  });
+}
+
+async function deleteTenants(tenantIds: string[]): Promise<void> {
+  if (tenantIds.length === 0) return;
+  await withAdminSql((sql) =>
+    sql`delete from public.tenants where id in ${sql(tenantIds)}`.then(
+      () => undefined,
+    ),
+  );
+}
 
 /** Service-role client. ONLY for test setup and teardown; bypasses RLS. */
 export function adminAuthClient(): SupabaseClient {
@@ -80,12 +120,14 @@ export async function createAuthTestUser(
     dispose: async () => {
       if (disposed) return;
       disposed = true;
+      const tenantIds = await tenantIdsCreatedBy(id);
       const { error: deleteError } =
         await adminAuthClient().auth.admin.deleteUser(id);
       // "User not found" means it is already gone, which is the goal.
       if (deleteError && deleteError.status !== 404) {
         throw new Error(`dispose failed: ${deleteError.message}`);
       }
+      await deleteTenants(tenantIds);
     },
   };
 }

@@ -44,7 +44,7 @@
 | AUTH-T-23 | Sign-up action | developer | 6a | T-09, T-16, T-20, T-21, T-15 | done |
 | AUTH-T-24 | `/signup` screen | developer | 6a | T-23, T-15 | done |
 | AUTH-T-25 | Tests: sign-up integration A (server validation, limits, stored data) | tester | 6a | T-23 | done |
-| AUTH-T-26 | Tests: sign-up integration B (atomicity, duplicates, concurrency, direct Auth, no mail) | tester | 6a | T-23, T-03, T-12 | todo |
+| AUTH-T-26 | Tests: sign-up integration B (atomicity, duplicates, concurrency, direct Auth, no mail) | tester | 6a | T-23, T-03, T-12 | done |
 | AUTH-T-27 | E2E: sign-up | tester | 6a | T-24, T-03 | todo |
 | AUTH-T-28 | Login action and `/login` screen | developer | 6b | T-24 | todo |
 | AUTH-T-29 | Tests: login unit and integration | tester | 6b | T-28 | todo |
