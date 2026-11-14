@@ -43,7 +43,7 @@
 | AUTH-T-22 | Tests: foundation (factories, proxy, authed wrapper, seams) | tester | 5 | T-19, T-20, T-21 | done |
 | AUTH-T-23 | Sign-up action | developer | 6a | T-09, T-16, T-20, T-21, T-15 | done |
 | AUTH-T-24 | `/signup` screen | developer | 6a | T-23, T-15 | done |
-| AUTH-T-25 | Tests: sign-up integration A (server validation, limits, stored data) | tester | 6a | T-23 | todo |
+| AUTH-T-25 | Tests: sign-up integration A (server validation, limits, stored data) | tester | 6a | T-23 | done |
 | AUTH-T-26 | Tests: sign-up integration B (atomicity, duplicates, concurrency, direct Auth, no mail) | tester | 6a | T-23, T-03, T-12 | todo |
 | AUTH-T-27 | E2E: sign-up | tester | 6a | T-24, T-03 | todo |
 | AUTH-T-28 | Login action and `/login` screen | developer | 6b | T-24 | todo |
@@ -385,6 +385,7 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Output:** test files. Commit scope `test(auth)`.
 - **Dependencies:** T-23, T-03, T-12.
 - **Note added after T-07:** AUTH-FL-01-AC-14 as written says the concurrent loser gets the email-exists error, which GoTrue cannot guarantee (same HTTP 500 as a trigger failure). Assert the architect's reading: exactly one user, tenant and membership exist; the other request gets the email-exists or the generic form-level error; a retry gets email-exists. The spec wording is pending the Product Owner (reported by the orchestrator).
+- **Note added after T-25:** `createAuthTestUser().dispose()` (tests/e2e/helpers/auth-users.ts) leaves the user's tenant behind (`tenants.created_by` becomes null on user delete; 60+ stale `Company ...` rows seen locally). Fix it in this task's commit: delete the user's tenant (and memberships through cascade) in `dispose`, and make sure the new tests leave no tenant behind.
 
 ### AUTH-T-27 E2E: sign-up
 - **Assignee:** tester
