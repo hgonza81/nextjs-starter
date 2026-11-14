@@ -36,7 +36,7 @@
 | AUTH-T-15 | Designer: error copy for the D4 limits | ui-ux-designer | 5 | T-14 | done |
 | AUTH-T-16 | Shared Zod schemas with limits | developer | 5 | T-07, T-15 | done |
 | AUTH-T-17 | Tests: schema boundaries (unit) | tester | 5 | T-16 | done |
-| AUTH-T-18 | Supabase client factories and cookie options | developer | 5 | T-05, T-07 | todo |
+| AUTH-T-18 | Supabase client factories and cookie options | developer | 5 | T-05, T-07 | done |
 | AUTH-T-19 | Proxy session refresh with CSP preserved | developer | 5 | T-18 | todo |
 | AUTH-T-20 | Modules `auth`, `users`, `tenants`; `VerifiedContext`; `defineAuthedAction` | developer | 5 | T-18, T-13 | todo |
 | AUTH-T-21 | Failure-injection seams for sign-up, login, sign-out | developer | 5 | T-07, T-20 | todo |
@@ -65,8 +65,9 @@
 | AUTH-T-44 | Focused security verification of RLS and authentication (fresh tester) | tester | 8 | T-43 | todo |
 | AUTH-T-45 | Designer comparison with the approved wireframes and design system | ui-ux-designer | 8 | T-43 (Independent of T-44) | todo |
 | AUTH-T-46 | Final acceptance | product-manager | 8 | T-44, T-45 | todo |
+| AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | todo |
 
-Count by assignee: developer 20, tester 20, architect 3, ui-ux-designer 2, product-manager 1. Total 46.
+Count by assignee: developer 21, tester 20, architect 3, ui-ux-designer 2, product-manager 1. Total 47 (T-47 is a fix task added during execution).
 
 ---
 
@@ -614,6 +615,17 @@ Count by assignee: developer 20, tester 20, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** fixing defects.
 - **Output:** `acceptance.md`, `specs/README.md`, `backlog.md`. Commit scope `docs(specs)`.
 - **Dependencies:** T-44, T-45.
+
+### AUTH-T-47 Fix: sign-up password maximum of 18 characters
+- **Assignee:** developer
+- **Goal:** the Product Owner decided (2026-11-13) that the sign-up password maximum is **18 characters** (code points), replacing the 72-byte rule of D4. 18 code points are at most 72 UTF-8 bytes (4 bytes each), so the GoTrue/bcrypt limit can never be exceeded, whatever the characters. The minimum stays 8 characters; passwords are still never trimmed; login keeps no maximum.
+- **Requirements:** AUTH-FR-02, AUTH-FL-01-AC-18, decision D4.
+- **Read first:** `src/modules/auth/schemas/fields.ts`, `src/modules/auth/copy.ts` (`signUp.errors.passwordTooLong`), `src/modules/auth/schemas/schemas.test.ts`, spec lines naming 72/73 bytes (D4, AUTH-FR-02, AUTH-FL-01-AC-18, section 10 test row, open point 2), ADR 0017 (item 5 and consequences) and `docs/architecture.md` "Input limits (D4)".
+- **Do:** replace the byte rule in `fields.ts` by a maximum of 18 Unicode code points (remove the `TextEncoder` byte counting); change the message to "Use 18 characters or fewer." (in the style of the other limits, never mention bytes); update the T-17 test cases (boundaries 7/8 and 18/19 characters, including a multi-byte case such as 18 and 19 emoji; spaces kept unchanged and counted; login unchanged); update spec (D4, AUTH-FR-02, AC-18, section 10 row), `docs/architecture.md` and ADR 0017 (short amendment: byte limit kept as the reason, 18 characters is the product limit) to say 18 characters; update the wording in the not-yet-run tasks of this file (T-16, T-17 text, and any other task or acceptance text that says 72 bytes, 73 bytes or 25 emoji) to 18/19 characters; grep `specs/`, `docs/` and `src/` for leftovers.
+- **Acceptance:** gates pass; grep finds no stale "72 bytes" rule except in the historical spike outcome and amendment text, which stays as evidence.
+- **Out of scope:** any change to the minimum, trimming, login, the database or the trigger.
+- **Output:** the files above. Commit scope `fix(auth)`.
+- **Dependencies:** T-17.
 
 ---
 

@@ -1,6 +1,18 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { authUserExists, createAuthTestUser } from "./helpers/auth-users";
 import { expect, test } from "./helpers/fixtures";
+import { resolveLocalSupabase } from "./helpers/local-supabase";
 import { clearMessages, listMessages } from "./helpers/mail-catcher";
+
+function* walkFiles(directory: string): Generator<string> {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) yield* walkFiles(path);
+    else if (path.endsWith(".js")) yield path;
+  }
+}
 
 // AUTH-NFR-06 / spec 10 "E2E environment (D5)": the `auth` project reaches the
 // real local Auth service with isolated, disposable users. Environment smoke
@@ -43,5 +55,21 @@ test.describe("auth E2E environment", () => {
     const response = await request.get("/api/health");
 
     expect(response.status()).toBe(200);
+  });
+
+  // Build-time inlining (docs/architecture.md): overriding NEXT_PUBLIC_* when
+  // starting the server has no effect, so the build itself must carry the real
+  // local values. The anon key is never printed.
+  test("AUTH-NFR-06: the shared build carries the real local Supabase values, not placeholders", () => {
+    const { anonKey, url } = resolveLocalSupabase();
+    const bundles = [...walkFiles(join(process.cwd(), ".next", "server"))].map(
+      (file) => readFileSync(file, "utf8"),
+    );
+
+    expect(bundles.some((code) => code.includes(anonKey))).toBe(true);
+    expect(bundles.some((code) => code.includes(url))).toBe(true);
+    expect(
+      bundles.some((code) => code.includes("replace-with-local-anon-key")),
+    ).toBe(false);
   });
 });

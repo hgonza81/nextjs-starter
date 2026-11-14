@@ -69,15 +69,28 @@ const publicEnv = {
   NEXT_PUBLIC_APP_URL: localBaseUrl,
 };
 
-// Environment of the `auth` server only (epic 003, D5): the real local Supabase
-// URL and anon key, and the database URLs, read from the running local stack
-// (or from the environment in CI). Resolved only when a local server is used.
+// Real local Supabase URL and anon key, read from the running local stack (or
+// from the environment in CI). Resolved only when a local server is used.
+//
+// `NEXT_PUBLIC_*` values are inlined at `next build`, server bundles included,
+// so the shared build must be made with the real values: the first web server
+// (whose command builds) gets them. All servers then carry them, which is
+// harmless for the no-DB ones (no database variables, no Supabase calls).
+function realPublicSupabaseEnv(): Record<string, string> {
+  const local = resolveLocalSupabase();
+  return {
+    NEXT_PUBLIC_SUPABASE_URL: local.url,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: local.anonKey,
+  };
+}
+
+// Environment of the `auth` server only (epic 003, D5): adds the database URLs
+// (the Supabase values are already in the build, see above).
 function authServerEnv(): Record<string, string> {
   const local = resolveLocalSupabase();
   return {
     ...inheritedEnv,
-    NEXT_PUBLIC_SUPABASE_URL: local.url,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: local.anonKey,
+    ...realPublicSupabaseEnv(),
     NEXT_PUBLIC_APP_URL: authBaseUrl,
     DATABASE_URL: local.databaseUrl,
     DATABASE_MIGRATION_URL: local.databaseMigrationUrl,
@@ -149,6 +162,7 @@ export default defineConfig({
           env: {
             ...inheritedEnv,
             ...publicEnv,
+            ...realPublicSupabaseEnv(),
             // FND-FR-17: this is a production build, where the flag would
             // default to off, and the /design tests need the page.
             DESIGN_PAGE_ENABLED: "true",
