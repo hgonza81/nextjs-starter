@@ -40,7 +40,7 @@
 | AUTH-T-19 | Proxy session refresh with CSP preserved | developer | 5 | T-18 | done |
 | AUTH-T-20 | Modules `auth`, `users`, `tenants`; `VerifiedContext`; `defineAuthedAction` | developer | 5 | T-18, T-13 | done |
 | AUTH-T-21 | Failure-injection seams for sign-up, login, sign-out | developer | 5 | T-07, T-20 | done |
-| AUTH-T-22 | Tests: foundation (factories, proxy, authed wrapper, seams) | tester | 5 | T-19, T-20, T-21 | todo |
+| AUTH-T-22 | Tests: foundation (factories, proxy, authed wrapper, seams) | tester | 5 | T-19, T-20, T-21 | done |
 | AUTH-T-23 | Sign-up action | developer | 6a | T-09, T-16, T-20, T-21, T-15 | todo |
 | AUTH-T-24 | `/signup` screen | developer | 6a | T-23, T-15 | todo |
 | AUTH-T-25 | Tests: sign-up integration A (server validation, limits, stored data) | tester | 6a | T-23 | todo |
@@ -465,6 +465,7 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Output:** edits to the two pages. Commit scope `feat(app)`.
 - **Dependencies:** T-32.
 - **Note added after T-19:** `getClaims()` in `src/proxy.ts` is not wrapped in a try/catch. Wrap it so an Auth outage never makes the proxy throw (the request continues with the CSP and no cookie change), so `/login` and `/signup` can render their outage state.
+- **Note added after T-22:** in the same commit add the test in `src/proxy.session.test.ts`: `getClaims` mocked with `mockRejectedValue(new TypeError("fetch failed"))`, expect status 200, the CSP present and no `set-cookie`. T-34 and T-35 also cover the layout-level form of mechanism (b) (no session or tampered cookie gives a redirect to `/login` and no content), which could not be tested before the dashboard layout exists.
 
 ### AUTH-T-34 Tests: dashboard unit and integration
 - **Assignee:** tester
