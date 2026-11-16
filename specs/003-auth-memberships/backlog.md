@@ -25,3 +25,10 @@
 - `connect-src` still includes the Supabase origin (`src/lib/csp.ts`, ADR 0014) although ADR 0018 has no browser client; remove it (and update ADR 0014 and `csp.test.ts`) or record it as a deliberate choice.
 - The "earliest membership" rule is protected by convention only; a lint selector limiting `memberships` imports to `src/modules/tenants` would enforce it (optional).
 - When `role` or invitations arrive: `handle_new_user` must insert the role explicitly and branch on invitation metadata in the same migration (see `docs/architecture.md`, last section).
+
+## Mislabelled AC numbers in E2E titles (found in AUTH-T-43, G4; low priority)
+
+- Several E2E test titles carry AC numbers that do not match `spec.md` section 6, so a grep by ID is misleading. The coverage table in `ac-coverage.md` maps by what each test does. Relabel when the files are next touched:
+  - `tests/e2e/auth-signup.spec.ts`: the empty-submit test is titled AC-3/AC-4 (spec: AC-2); the whitespace-only test AC-5 (spec: AC-15); the passwords-cleared test AC-9; the happy path "AC-1, AC-2".
+  - `tests/e2e/auth-login.spec.ts`: the empty and malformed tests are titled AC-3 (spec: AC-4).
+  - `tests/e2e/auth-dashboard.spec.ts`: the signed-in redirect tests are titled AUTH-FL-05-AC-3 (spec: AC-4; AC-3 is the signed-out visitor).

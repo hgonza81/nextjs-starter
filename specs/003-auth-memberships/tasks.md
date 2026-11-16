@@ -68,6 +68,7 @@
 | AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | done |
 | AUTH-T-48 | Fix: flaky `set-updated-at` test (PH-AC-69) that fails the `test:db` gate | tester | 5 | T-47 | done |
 | AUTH-T-49 | Fix: flaky profiles lock in E2E | tester | 5 | T-48 | done |
+| AUTH-T-50 | Fix: close coverage gaps G1 and G2 | tester | 5 | T-43 | done |
 
 Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, product-manager 1. Total 48 (T-47 and T-48 are fix tasks added during execution).
 
@@ -655,6 +656,16 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** production code.
 - **Output:** the spec file, `playwright.config.ts`, the two source specs, this file. Commit scope `test(e2e)`.
 - **Dependencies:** T-48.
+
+### AUTH-T-50 Fix: close coverage gaps G1 and G2
+- **Assignee:** tester
+- **Goal:** AUTH-T-43 (`ac-coverage.md`) found two partial criteria: AUTH-FL-05-AC-5 (nothing ran `redirectSignedInVisitor` or the pages with Auth down, G1) and the sign-up half of AUTH-FL-03-AC-6 (no transport-level Auth failure test for the sign-up action, G2).
+- **Requirements:** AUTH-FR-08, AUTH-FL-05-AC-5, AUTH-FL-03-AC-6.
+- **Do:** add `tests/db/redirect-signed-in-visitor.test.ts` (with `stubAuthOutage`: `redirectSignedInVisitor`, the login page and the signup page render without redirect or throw, with and without a cookie; positive control: a valid session redirects to `/dashboard`); add one sign-up test with `stubAuthOutage` to `tests/db/sign-up-atomicity.test.ts` (generic unexpected result with a ref, no rows, no session cookie); update `ac-coverage.md`; record the G4 mislabelled AC numbers in `backlog.md` (no relabelling).
+- **Acceptance:** lint, typecheck, format:check, `test`, `test:db` and `test:e2e` pass.
+- **Out of scope:** production code; relabelling tests.
+- **Output:** the two test files, `ac-coverage.md`, `backlog.md`, this file. Commit scope `test(db)`.
+- **Dependencies:** T-43.
 
 ---
 

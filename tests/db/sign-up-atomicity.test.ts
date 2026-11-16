@@ -19,6 +19,7 @@ import { resolveLocalSupabase } from "../e2e/helpers/local-supabase";
 import { listMessages } from "../e2e/helpers/mail-catcher";
 import { adminSql, closeAdmin } from "../utils/admin";
 import { randomSuffix, uniqueEmail } from "../utils/ids";
+import { stubAuthOutage } from "../utils/session-jar";
 
 /**
  * AUTH-T-26: sign-up integration B (atomicity, duplicates, concurrency, direct
@@ -260,6 +261,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  vi.unstubAllGlobals();
   await dropFailTriggers();
   // Factory users first: `dispose` must read their tenants before the user is
   // gone (a user deleted by email below would orphan the tenant).
@@ -466,6 +468,24 @@ describe("failure at each step leaves nothing behind (AUTH-FL-01-AC-12, AUTH-FL-
     await expect(
       counts(input.email, [input.companyName]),
     ).resolves.toMatchObject({ users: 1, tenants: 1, memberships: 1 });
+  });
+});
+
+describe("Auth outage on submit (AUTH-FL-03-AC-6, AUTH-FL-05-AC-5, G2)", () => {
+  it("AUTH-FL-03-AC-6: a transport-level failure of the Auth call gives the generic error with a ref, creates nothing and sets no session", async () => {
+    const input = validInput();
+    stubAuthOutage();
+
+    const outcome = await run(input);
+
+    expectGenericServerFailure(outcome, [input.email, input.companyName]);
+    await expect(counts(input.email, [input.companyName])).resolves.toEqual({
+      users: 0,
+      profiles: 0,
+      tenants: 0,
+      memberships: 0,
+    });
+    expectNoSessionCookie();
   });
 });
 
