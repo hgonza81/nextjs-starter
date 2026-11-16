@@ -59,7 +59,7 @@
 | AUTH-T-38 | Cross-cutting: accessibility, keyboard, responsive, drawer, focus | tester | 7 | T-37 | done |
 | AUTH-T-39 | Cross-cutting: CSP fixture on the new forms, cookie flags, no browser client in the bundle | tester | 7 | T-37 (Independent of T-38) | done |
 | AUTH-T-40 | Cross-cutting: no password in logs, no forwarded Auth or database messages | tester | 7 | T-37 (Independent of T-38, T-39) | done |
-| AUTH-T-41 | README steps and pre-deploy checklist | developer | 7 | T-37 (Independent of T-38 to T-40) | todo |
+| AUTH-T-41 | README steps and pre-deploy checklist | developer | 7 | T-37 (Independent of T-38 to T-40) | done |
 | AUTH-T-42 | Architect final check and ADR confirmation | architect | 8 | T-38, T-39, T-40, T-41 | todo |
 | AUTH-T-43 | Full gates, CI parity and criterion coverage map | tester | 8 | T-42 | todo |
 | AUTH-T-44 | Focused security verification of RLS and authentication (fresh tester) | tester | 8 | T-43 | todo |

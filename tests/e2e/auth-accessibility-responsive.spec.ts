@@ -5,10 +5,7 @@ import type { Page, Route } from "@playwright/test";
 // eslint-disable-next-line no-restricted-imports
 import { authCopy } from "../../src/modules/auth/copy";
 import { expectNoAxeViolations } from "./helpers/axe";
-import {
-  createAuthTestUser,
-  type AuthTestUser,
-} from "./helpers/auth-users";
+import { createAuthTestUser, type AuthTestUser } from "./helpers/auth-users";
 import { expect, test } from "./helpers/fixtures";
 
 // Cross-cutting accessibility and responsive checks of the three auth screens

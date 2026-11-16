@@ -38,10 +38,8 @@ pnpm db:status               # prints the local keys
 
 Copy the local anon key into `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`,
 replacing the placeholder `replace-with-local-anon-key`. Use the `ANON_KEY`
-value, not `PUBLISHABLE_KEY`: the app does not use a Supabase client yet (it
-only validates that the variable is non-empty, `src/lib/env.ts`), so the code
-does not decide between them, and `ANON_KEY` is the one verified to work. To
-print it:
+value, not `PUBLISHABLE_KEY`: the app creates its Supabase clients with the
+anon key, and `ANON_KEY` is the one verified to work. To print it:
 
 ```bash
 pnpm -s db:status | grep -o '"ANON_KEY":"[^"]*'   # prints "ANON_KEY":"<key>; copy only <key>
@@ -60,6 +58,26 @@ validated at startup; the schema is in `src/lib/env.ts` (public) and
 `src/lib/env.server.ts` (server-only), and `.env.example` documents every
 variable.
 
+## First run: sign up and reach the dashboard
+
+After the Setup steps above (local Supabase running with Auth, the anon key in
+`.env.local`), in order:
+
+1. `pnpm db:reset`: applies the migrations (tables, RLS, the sign-up trigger)
+   and the seed. Run it again whenever you want a clean database.
+2. `pnpm dev`: the app is on <http://localhost:3000>.
+3. Open <http://localhost:3000/signup>, fill in first name, last name, email,
+   a password of 8 to 18 characters (twice) and a company name, and press
+   "Create account". Sign-up creates your user, profile, company and
+   membership in one step, with no confirmation email.
+4. You land on `/dashboard`, which shows your company name and an empty state.
+5. Press "Log out" on the dashboard. You return to `/login`; `/dashboard` now
+   redirects to the login screen. Log in again with the same email and
+   password to confirm it works.
+
+Local Auth sends no real email. The local mail catcher (Inbucket) is on
+<http://127.0.0.1:54324>; no flow in the app sends mail yet, so it stays empty.
+
 ## Scripts
 
 | Script               | What it does                                                                                                        |
@@ -73,7 +91,7 @@ variable.
 | `pnpm format:check`  | Prettier, check only                                                                                                |
 | `pnpm test`          | Unit tests (Vitest), no Docker                                                                                      |
 | `pnpm test:db`       | Database and RLS tests against local Supabase (needs Docker, `db:start` and `db:reset`)                             |
-| `pnpm test:e2e`      | Playwright end-to-end tests (builds the app, no database needed)                                                    |
+| `pnpm test:e2e`      | Playwright end-to-end tests (builds the app; the `auth` projects also need local Supabase, see Tests)               |
 | `pnpm test:coverage` | Unit tests with a coverage report (no threshold)                                                                    |
 | `pnpm db:start`      | Starts local Supabase                                                                                               |
 | `pnpm db:stop`       | Stops local Supabase                                                                                                |
@@ -106,6 +124,14 @@ Three layers: unit (`pnpm test`), database/RLS (`pnpm test:db`) and E2E
 (`pnpm test:e2e`). Unit tests alone do not catch behavioral regressions, so
 keep `pnpm test:db` green too. Prerequisites, state reset and how to write
 tests are in [tests/README.md](tests/README.md).
+
+The Playwright projects `auth` and `auth-slow` (specs `tests/e2e/auth-*.spec.ts`)
+run against the real local Supabase (Auth and database), so before
+`pnpm test:e2e` run `pnpm db:start` and `pnpm db:reset`. They start their own
+server on port 3104 with the local URL and keys read from the running stack, so
+`.env.local` is not needed. `auth-slow` starts only after `auth` finishes
+(it holds a table lock). The other projects need no database. Do not run two
+E2E runs at once: they share ports and the local database.
 
 E2E needs the three `NEXT_PUBLIC_*` variables (`NEXT_PUBLIC_SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL`) at build time.
@@ -241,6 +267,30 @@ repositories. The Docker/E2E job is the longest; check your plan's allowance.
 
 Details and rationale: `docs/adr/0004-env-and-secrets.md` and
 `docs/adr/0009-ci-cd-pipeline.md`.
+
+## Pre-deploy checklist (cloud Supabase)
+
+`supabase/config.toml` configures only the local stack, not a hosted project.
+Before the first deploy, and for every cloud Supabase project (staging
+included), check:
+
+- [ ] Auth setting: minimum password length is `8` (same as
+      `minimum_password_length = 8` locally).
+- [ ] Auth setting: email confirmations are **off** (same as
+      `enable_confirmations = false` locally). The sign-up journey assumes a
+      session is returned at once; turning confirmations on breaks it.
+- [ ] Run one sign-up against the cloud project: the `handle_new_user` trigger
+      on `auth.users` must work with the migration role (locally it is a
+      superuser; in the cloud it is not).
+- [ ] `NEXT_PUBLIC_SUPABASE_URL` and the anon key are set in the Vercel build
+      environment (they are inlined at build time).
+- [ ] Serve the app over HTTPS: session cookies are `HttpOnly` and, in a
+      production build, `Secure`. No Auth redirect or site URL setting is
+      needed (the app sends no email links).
+- [ ] Read the cloud sign-in and sign-up rate limits (see the epic 003
+      backlog); the app has no limiter of its own.
+
+Details: "Pre-deploy checklist" in `docs/architecture.md`.
 
 ## Commit convention (suggested)
 
