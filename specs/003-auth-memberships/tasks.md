@@ -57,7 +57,7 @@
 | AUTH-T-36 | Sign-out action and "Log out" control | developer | 6d | T-32 | done |
 | AUTH-T-37 | Tests: sign-out (integration and E2E) | tester | 6d | T-36, T-35 | done |
 | AUTH-T-38 | Cross-cutting: accessibility, keyboard, responsive, drawer, focus | tester | 7 | T-37 | done |
-| AUTH-T-39 | Cross-cutting: CSP fixture on the new forms, cookie flags, no browser client in the bundle | tester | 7 | T-37 (Independent of T-38) | todo |
+| AUTH-T-39 | Cross-cutting: CSP fixture on the new forms, cookie flags, no browser client in the bundle | tester | 7 | T-37 (Independent of T-38) | done |
 | AUTH-T-40 | Cross-cutting: no password in logs, no forwarded Auth or database messages | tester | 7 | T-37 (Independent of T-38, T-39) | todo |
 | AUTH-T-41 | README steps and pre-deploy checklist | developer | 7 | T-37 (Independent of T-38 to T-40) | todo |
 | AUTH-T-42 | Architect final check and ADR confirmation | architect | 8 | T-38, T-39, T-40, T-41 | todo |
