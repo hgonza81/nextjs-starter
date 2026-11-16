@@ -62,7 +62,7 @@
 | AUTH-T-41 | README steps and pre-deploy checklist | developer | 7 | T-37 (Independent of T-38 to T-40) | done |
 | AUTH-T-42 | Architect final check and ADR confirmation | architect | 8 | T-38, T-39, T-40, T-41 | done |
 | AUTH-T-43 | Full gates, CI parity and criterion coverage map | tester | 8 | T-42 | done |
-| AUTH-T-44 | Focused security verification of RLS and authentication (fresh tester) | tester | 8 | T-43 | todo |
+| AUTH-T-44 | Focused security verification of RLS and authentication (fresh tester) | tester | 8 | T-43 | done |
 | AUTH-T-45 | Designer comparison with the approved wireframes and design system | ui-ux-designer | 8 | T-43 (Independent of T-44) | todo |
 | AUTH-T-46 | Final acceptance | product-manager | 8 | T-44, T-45 | todo |
 | AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | done |
