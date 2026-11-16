@@ -148,6 +148,20 @@ export default defineConfig({
           // Real local Supabase (Auth and database); see authServerEnv.
           name: "auth",
           testMatch: "**/auth-*.spec.ts",
+          // Specs that hold a table lock run alone, in `auth-slow`.
+          testIgnore: "**/auth-slow-*.spec.ts",
+          use: { ...devices["Desktop Chrome"], baseURL: authBaseUrl },
+        },
+        {
+          // AUTH-T-49: `holdProfilesLock()` locks the whole `profiles` table to
+          // keep the dashboard slow, which stalls any other worker reading it.
+          // Chosen over a per-user lock (a row lock does not block plain
+          // reads) and over a production delay seam (no production changes):
+          // this project starts only when `auth` is done, so nothing else
+          // touches the auth server while the lock is held.
+          name: "auth-slow",
+          testMatch: "**/auth-slow-*.spec.ts",
+          dependencies: ["auth"],
           use: { ...devices["Desktop Chrome"], baseURL: authBaseUrl },
         },
       ],

@@ -67,6 +67,7 @@
 | AUTH-T-46 | Final acceptance | product-manager | 8 | T-44, T-45 | todo |
 | AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | done |
 | AUTH-T-48 | Fix: flaky `set-updated-at` test (PH-AC-69) that fails the `test:db` gate | tester | 5 | T-47 | done |
+| AUTH-T-49 | Fix: flaky profiles lock in E2E | tester | 5 | T-48 | done |
 
 Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, product-manager 1. Total 48 (T-47 and T-48 are fix tasks added during execution).
 
@@ -644,6 +645,16 @@ Count by assignee: developer 21, tester 21, architect 3, ui-ux-designer 2, produ
 - **Out of scope:** any other test or production code.
 - **Output:** the test file, `backlog.md`. Commit scope `test(db)`.
 - **Dependencies:** T-47.
+
+### AUTH-T-49 Fix: flaky profiles lock in E2E
+- **Assignee:** tester
+- **Goal:** `holdProfilesLock()` (ACCESS EXCLUSIVE lock on `public.profiles`, used to keep the dashboard slow so the skeleton shows) stalled other workers' dashboard loads and made the `auth` project fail about 1 run in 5 with 13 to 21 s timeouts (AUTH-FL-05-AC-2 to AC-4, sometimes `auth-login.spec.ts`).
+- **Requirements:** AUTH-FL-03-AC-10, AUTH-NFR-04, AUTH-FL-06-AC-2 (unchanged, same assertions).
+- **Do:** move the two lock-holding tests to `tests/e2e/auth-slow-dashboard.spec.ts` (serial, one worker) and run it in a new `auth-slow` Playwright project that depends on `auth` and is excluded from it, so no other test runs while the lock is held. A row lock does not block plain reads and a delay seam would need production code, so this is the simplest robust option. No production code changed.
+- **Acceptance:** lint, typecheck, `test` pass; `test:e2e` passes 5 runs in a row with no failures.
+- **Out of scope:** production code.
+- **Output:** the spec file, `playwright.config.ts`, the two source specs, this file. Commit scope `test(e2e)`.
+- **Dependencies:** T-48.
 
 ---
 

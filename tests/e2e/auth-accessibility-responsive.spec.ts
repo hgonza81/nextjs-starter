@@ -7,7 +7,6 @@ import { authCopy } from "../../src/modules/auth/copy";
 import { expectNoAxeViolations } from "./helpers/axe";
 import {
   createAuthTestUser,
-  holdProfilesLock,
   type AuthTestUser,
 } from "./helpers/auth-users";
 import { expect, test } from "./helpers/fixtures";
@@ -160,23 +159,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAxeViolations(page);
     });
 
-    test("AUTH-NFR-04, AUTH-FL-06-AC-2: the /dashboard loading skeleton has no axe violations", async ({
-      page,
-    }) => {
-      const user = await seedUser();
-      await signIn(page, user);
-      const release = await holdProfilesLock();
-      try {
-        await page.goto("/dashboard", { waitUntil: "commit" });
-        const skeleton = page.locator('[aria-busy="true"]');
-        await expect(skeleton).toBeVisible();
-        await expect(skeleton).toHaveCSS("opacity", "1");
-
-        await expectNoAxeViolations(page);
-      } finally {
-        await release();
-      }
-    });
+    // The /dashboard loading skeleton axe check is in auth-slow-dashboard.spec.ts.
   });
 }
 
