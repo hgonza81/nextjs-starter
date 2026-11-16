@@ -289,6 +289,10 @@ included), check:
       needed (the app sends no email links).
 - [ ] Read the cloud sign-in and sign-up rate limits (see the epic 003
       backlog); the app has no limiter of its own.
+- [ ] Auth signing keys: the cloud project uses asymmetric signing keys and
+      the legacy JWT secret is kept private or rotated. Never reuse the local
+      demo keys: with the public local secret anyone can forge a session
+      (security finding F4, epic 003).
 
 Details: "Pre-deploy checklist" in `docs/architecture.md`.
 

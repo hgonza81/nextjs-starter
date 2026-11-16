@@ -9,6 +9,25 @@
     - **Consequence for D6:** assumption not disproved: no limiter in this epic. Before production: (a) check the real limit and IP behavior on the cloud project (add to the pre-deploy checklist); (b) decide between `Sb-Forwarded-For` with a secret key or an app-side limiter at the seam `src/proxy.ts` (visitor IP from the platform's forwarded header), in a later epic with its own ADR.
 - Known gap (AUTH-FR-09): GoTrue's own user-update endpoint is reachable with the public anon key plus a user token, so an email change could bypass the app (with `enable_confirmations = false` it may apply without confirmation). The app offers no way to change the email; the architect may close the gap later by Auth config or a proxy.
 
+## Security verification findings (AUTH-T-44) and acceptance items (AUTH-T-46)
+
+Full text in `security-verification.md`. No finding is exploitable against the application.
+
+- **F4 (pre-deploy, added to the README and `docs/architecture.md` checklists):** the cloud project must use asymmetric signing keys and keep the legacy JWT secret private or rotated; never reuse the local demo keys (the public local HS256 secret lets anyone forge a session).
+- **F1 (low):** login timing differs between an existing email (about 70 to 100 ms) and an unknown one (about 2 to 12 ms). Accepted with the sign-up oracle (Q1); revisit with rate limiting.
+- **F2 (low, grows with invitations):** GoTrue's `PUT /auth/v1/user` also lets a signed-in user rewrite `user_metadata`. For the invitations/OAuth epic: `handle_new_user` branching must never trust metadata set after sign-up, and a role or tenant must never come from `user_metadata` (same gap as AUTH-FR-09, entry above).
+- **F3 (info):** under concurrent duplicate sign-ups raw GoTrue answers the losers with HTTP 500 and the constraint name. Data is correct. Not verified through the app's Server Action in the security pass; the spec accepts the email-exists or the generic error (AUTH-FL-01-AC-14, covered by `tests/db/sign-up-atomicity.test.ts`).
+- **F5, F6, F7 (info):** Server Actions accept requests with no `Origin` (non-browser clients); `service_role` keeps Supabase's default rights (the app never uses the secret key); the signed-out `/dashboard` redirect carries only a title. No action.
+- **Docs drift:** `docs/architecture.md` pre-deploy item (2) still says "the 72 byte password rule"; the product rule is 18 characters since AUTH-T-47 (the 72-byte limit is the underlying GoTrue/bcrypt limit). Align the wording.
+
+## Designer comparison items (AUTH-T-45; none must-fix)
+
+- D-1: update wireframe 1.2 to single-column first and last name fields (wireframe fix, not code; needs the Product Owner's agreement).
+- D-2: optional polish: auth card footer prompt and link on one line from `sm`; the orphaned word "step." in the sign-up description at 375.
+- D-3: Sonner close button sits top-left (library default, DS 4.9): documented as accepted.
+- D-4: focus ring captured black or white on some Tab shots (probably the `outline-color` transition frame); re-capture after a short wait to confirm indigo.
+- Optional re-captures to close G-1 to G-4: sign-up empty submit at 1280; dashboard skeleton after 400 ms; dashboard Tab 1 from a fresh load; the three submitting states (not captured).
+
 ## Flaky test found during AUTH-T-11 (fixed in AUTH-T-48)
 
 - **Fixed (AUTH-T-48):** root cause confirmed as the millisecond resolution of `Date.getTime()`: Postgres stores microseconds, the insert and the later update (separate transactions) can share a millisecond, so `toBeGreaterThan` tied. The trigger is correct. The test now compares `updated_at` in epoch microseconds (exact bigint) for the three "advances updated_at" assertions.

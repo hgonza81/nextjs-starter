@@ -64,7 +64,7 @@
 | AUTH-T-43 | Full gates, CI parity and criterion coverage map | tester | 8 | T-42 | done |
 | AUTH-T-44 | Focused security verification of RLS and authentication (fresh tester) | tester | 8 | T-43 | done |
 | AUTH-T-45 | Designer comparison with the approved wireframes and design system | ui-ux-designer | 8 | T-43 (Independent of T-44) | done |
-| AUTH-T-46 | Final acceptance | product-manager | 8 | T-44, T-45 | todo |
+| AUTH-T-46 | Final acceptance | product-manager | 8 | T-44, T-45 | done |
 | AUTH-T-47 | Fix: sign-up password maximum of 18 characters (Product Owner decision, replaces the 72-byte rule) | developer | 5 | T-17 | done |
 | AUTH-T-48 | Fix: flaky `set-updated-at` test (PH-AC-69) that fails the `test:db` gate | tester | 5 | T-47 | done |
 | AUTH-T-49 | Fix: flaky profiles lock in E2E | tester | 5 | T-48 | done |
