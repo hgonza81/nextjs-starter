@@ -10,3 +10,5 @@ export { signUp } from "./actions/sign-up";
 export { SignUpForm } from "./components/sign-up-form";
 export { login } from "./actions/login";
 export { LoginForm } from "./components/login-form";
+export { signOut } from "./actions/sign-out";
+export { LogOutButton } from "./components/log-out-button";

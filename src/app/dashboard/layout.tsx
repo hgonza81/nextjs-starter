@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import type { NavGroup } from "@/components/layout/nav";
-import { Button } from "@/components/ui/button";
-import { authCopy } from "@/modules/auth";
+import { authCopy, LogOutButton } from "@/modules/auth";
 
 import {
   requireActiveTenant,
@@ -40,12 +39,7 @@ export default async function DashboardLayout({
       companyName={tenant.name}
       navGroups={NAV_GROUPS}
       wordmarkHref="/dashboard"
-      userMenu={
-        // Placeholder: AUTH-T-36 replaces it with the sign-out control.
-        <Button variant="ghost" type="button">
-          {copy.logOut}
-        </Button>
-      }
+      userMenu={<LogOutButton />}
     >
       {children}
     </AppShell>
