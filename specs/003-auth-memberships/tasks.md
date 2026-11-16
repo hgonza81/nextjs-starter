@@ -53,7 +53,7 @@
 | AUTH-T-32 | `/dashboard`: guarded shell, company name, empty state, skeleton, error paths | developer | 6c | T-28, T-31 | done |
 | AUTH-T-33 | Redirects for signed-in visitors on `/login` and `/signup`, outage rendering | developer | 6c | T-32 | done |
 | AUTH-T-34 | Tests: dashboard unit and integration | tester | 6c | T-32 | done |
-| AUTH-T-35 | E2E: dashboard, session handling, redirects | tester | 6c | T-33, T-30 | todo |
+| AUTH-T-35 | E2E: dashboard, session handling, redirects | tester | 6c | T-33, T-30 | done |
 | AUTH-T-36 | Sign-out action and "Log out" control | developer | 6d | T-32 | todo |
 | AUTH-T-37 | Tests: sign-out (integration and E2E) | tester | 6d | T-36, T-35 | todo |
 | AUTH-T-38 | Cross-cutting: accessibility, keyboard, responsive, drawer, focus | tester | 7 | T-37 | todo |

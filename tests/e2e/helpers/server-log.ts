@@ -18,6 +18,8 @@ export const BASE_PORT = Number(process.env.E2E_PORT ?? 3100);
 export const MAIN_PORT = BASE_PORT;
 /** The server started without DESIGN_PAGE_ENABLED. */
 export const FLAG_OFF_PORT = BASE_PORT + 1;
+/** The `auth` project's server (database, Auth and the failure seams). */
+export const AUTH_PORT = BASE_PORT + 4;
 
 /** Every line of the server log, as written (Next's own lines included). */
 export async function readLogLines(

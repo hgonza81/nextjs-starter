@@ -2,6 +2,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Browser } from "@playwright/test";
 import postgres from "postgres";
 
+// `copy.ts` is dependency-free and written to be shared with tests (AUTH-FR-14);
+// the public API pulls in server-only code that Playwright cannot load.
+// eslint-disable-next-line no-restricted-imports
+import { authCopy } from "../../../src/modules/auth/copy";
 import { newId, randomSuffix, uniqueEmail } from "../../utils/ids";
 import { resolveLocalSupabase } from "./local-supabase";
 
@@ -177,8 +181,7 @@ export async function authUserExists(id: string): Promise<boolean> {
  * saves the storage state to `path`, so dashboard tests can reuse it
  * (`test.use({ storageState: path })`). Call once per worker or per test.
  *
- * Needs the login screen (AUTH-T-28); it is first exercised by the login E2E
- * (AUTH-T-30). Labels follow the approved wireframes.
+ * Uses the real login form's labels from the shared copy constants.
  */
 export async function saveSignedInState(
   browser: Browser,
@@ -190,12 +193,77 @@ export async function saveSignedInState(
   try {
     const page = await context.newPage();
     await page.goto("/login");
-    await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password", { exact: true }).fill(user.password);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel(authCopy.shared.emailLabel).fill(user.email);
+    await page
+      .getByLabel(authCopy.shared.passwordLabel, { exact: true })
+      .fill(user.password);
+    await page.getByRole("button", { name: authCopy.login.submit }).click();
     await page.waitForURL("**/dashboard");
     await context.storageState({ path });
   } finally {
     await context.close();
   }
+}
+
+/**
+ * Deletes the user's membership rows (the "no membership" broken state,
+ * AUTH-FL-03-AC-8). The sign-up trigger never produces this state; a test
+ * has to create it with the admin connection.
+ */
+export async function deleteMembershipsOf(userId: string): Promise<void> {
+  await withAdminSql((sql) =>
+    sql`delete from public.memberships where user_id = ${userId}`.then(
+      () => undefined,
+    ),
+  );
+}
+
+/**
+ * Deletes the user's profile (the "no profile" broken state). The companies
+ * the user created go first (their `created_by` would otherwise be nulled and
+ * cleanup could not find them); the membership cascades with the profile.
+ */
+export async function deleteProfileAndTenantsOf(userId: string): Promise<void> {
+  const tenantIds = await tenantIdsCreatedBy(userId);
+  await deleteTenants(tenantIds);
+  await withAdminSql((sql) =>
+    sql`delete from public.profiles where id = ${userId}`.then(() => undefined),
+  );
+}
+
+/**
+ * Makes every read of `public.profiles` wait, by holding an ACCESS EXCLUSIVE
+ * table lock in an open transaction, until the returned function is called.
+ * This is how a test slows the dashboard page down (its profile read) without
+ * production code, so the route skeleton is on screen (AUTH-FL-03-AC-10).
+ * Other tests that read profiles in the meantime only wait; call the release
+ * function in `finally` and keep the hold short.
+ */
+export async function holdProfilesLock(): Promise<() => Promise<void>> {
+  const sql = postgres(resolveLocalSupabase().databaseMigrationUrl, {
+    max: 1,
+    onnotice: () => {},
+  });
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let markLocked: () => void = () => {};
+  const locked = new Promise<void>((resolve) => {
+    markLocked = resolve;
+  });
+  const transaction = sql.begin(async (tx) => {
+    // Fail loudly instead of queueing every other profile read behind us.
+    await tx`set local lock_timeout = '5s'`;
+    await tx`lock table public.profiles in access exclusive mode`;
+    markLocked();
+    await gate;
+  });
+  // A failed lock must not leave `locked` pending forever.
+  await Promise.race([locked, transaction]);
+  return async () => {
+    release();
+    await transaction;
+    await sql.end({ timeout: 5 });
+  };
 }

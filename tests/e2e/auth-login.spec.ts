@@ -110,9 +110,11 @@ test.describe("login happy path", () => {
     await fillForm(page, user);
     await submitButton(page).click();
 
-    // TODO(AUTH-T-32/T-35): tighten to the dashboard content (company name)
-    // once /dashboard exists; for now only the URL and the cookies are asserted.
     await page.waitForURL("**/dashboard");
+    await expect(
+      page.getByRole("heading", { level: 1, name: authCopy.dashboard.title }),
+    ).toBeVisible();
+    await expect(page.getByRole("banner")).toContainText(user.companyName);
     const cookies = await context.cookies();
     const session = cookies.filter(
       (cookie) =>
