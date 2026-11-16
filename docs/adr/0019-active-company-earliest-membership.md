@@ -26,3 +26,6 @@ Option 1, as a bounded amendment to ADR 0005 for this epic only.
 
 ## References
 - ADR 0005; specs/003-auth-memberships/reviews/architect.md (Question 3) and questions.md (D3)
+
+## Confirmation (AUTH-T-42, 2026-11-16): final check
+`getActiveTenant` is the only code that orders memberships; the dashboard layout reaches it through `requireActiveTenant` (a cached outcome mapper) and the page does not re-derive it. Modules do not import each other (lint rule f and a grep of `src/modules` agree). Adding `role` does not touch this rule or the policies. Residual risk: nothing prevents another module from querying `memberships` directly; kept as a review convention until the switcher epic replaces the rule. No ADR change.

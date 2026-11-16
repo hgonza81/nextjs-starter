@@ -19,3 +19,9 @@
 
 - `tests/e2e/auth-signup.spec.ts` imports `../../src/modules/auth/copy` with one `eslint-disable-next-line no-restricted-imports`, because `@/modules/auth` pulls in server-only code that Playwright cannot load. Later E2E tasks (T-30, T-35, T-37 to T-39) should reuse the same pattern. Cleaner fix for a later epic: a lint allowance for `copy.ts` in tests, or a client-safe entry point that re-exports the copy.
 - The sign-up happy path only asserts the `/dashboard` URL and the httpOnly session cookies; tighten it with the company-name assertion in T-35 (marked `TODO(AUTH-T-32/T-35)` in the spec).
+
+## Architect final check (AUTH-T-42)
+
+- `connect-src` still includes the Supabase origin (`src/lib/csp.ts`, ADR 0014) although ADR 0018 has no browser client; remove it (and update ADR 0014 and `csp.test.ts`) or record it as a deliberate choice.
+- The "earliest membership" rule is protected by convention only; a lint selector limiting `memberships` imports to `src/modules/tenants` would enforce it (optional).
+- When `role` or invitations arrive: `handle_new_user` must insert the role explicitly and branch on invitation metadata in the same migration (see `docs/architecture.md`, last section).
